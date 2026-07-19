@@ -63,6 +63,20 @@
         </div>
         @endif
 
+        <!-- Galerie -->
+        @if(!empty($project->gallery_urls))
+        <div class="row mt-5 pt-4">
+            <div class="col-12 mb-3"><h2 class="h3 text-white">Galerie</h2></div>
+            @foreach($project->gallery_urls as $img)
+                <div class="col-md-4 col-6 mb-4 reveal">
+                    <a href="{{ $img }}" target="_blank" rel="noopener" class="gallery-thumb d-block">
+                        <img src="{{ $img }}" alt="{{ $project->title }}" loading="lazy">
+                    </a>
+                </div>
+            @endforeach
+        </div>
+        @endif
+
         <!-- Projets liés -->
         @if($related->isNotEmpty())
         <div class="row mt-5 pt-5">
@@ -114,6 +128,9 @@
 }
 .related-card:hover { transform: translateY(-6px); border-color: var(--c-yellow); }
 .related-card img { width: 100%; height: 180px; object-fit: cover; }
+.gallery-thumb { border-radius: 12px; overflow: hidden; }
+.gallery-thumb img { width: 100%; height: 220px; object-fit: cover; transition: transform .4s ease; }
+.gallery-thumb:hover img { transform: scale(1.06); }
 .breadcrumb-item + .breadcrumb-item::before { color: #666; }
 </style>
 @endpush

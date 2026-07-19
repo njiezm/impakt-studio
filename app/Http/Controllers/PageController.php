@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Mail\ContactConfirmationMail;
 use App\Mail\ContactFormMail;
+use App\Models\Client;
 use App\Models\Contact;
 use App\Models\NewsletterSubscriber;
 use App\Models\Project;
@@ -27,6 +28,7 @@ class PageController extends Controller
     {
         return view('pages.portfolio', [
             'projects' => Project::published()->orderBy('sort_order')->orderByDesc('id')->get(),
+            'clients'  => Client::published()->orderBy('sort_order')->orderByDesc('id')->get(),
         ]);
     }
 
@@ -74,10 +76,17 @@ class PageController extends Controller
 
         // 2. Inscription newsletter si la case est cochée
         if ($contact->newsletter) {
-            NewsletterSubscriber::firstOrCreate(
+            $subscriber = NewsletterSubscriber::firstOrCreate(
                 ['email' => $contact->email],
                 ['source' => 'formulaire-contact']
             );
+            if ($subscriber->wasRecentlyCreated) {
+                try {
+                    Mail::to($subscriber->email)->send(new \App\Mail\NewsletterWelcomeMail($subscriber));
+                } catch (\Throwable $e) {
+                    Log::error('Envoi email newsletter échoué : '.$e->getMessage());
+                }
+            }
         }
 
         // 3. Envoi des emails (via SMTP configuré dans .env) — sans bloquer le lead

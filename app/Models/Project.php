@@ -10,11 +10,12 @@ class Project extends Model
 {
     protected $fillable = [
         'title', 'slug', 'category', 'excerpt', 'client', 'year',
-        'image_path', 'description', 'services', 'result', 'is_published', 'sort_order',
+        'image_path', 'gallery', 'description', 'services', 'result', 'is_published', 'sort_order',
     ];
 
     protected $casts = [
         'services'     => 'array',
+        'gallery'      => 'array',
         'is_published' => 'boolean',
     ];
 
@@ -22,8 +23,11 @@ class Project extends Model
     public const CATEGORIES = [
         'branding' => 'Branding',
         'video'    => 'Vidéo',
+        'photo'    => 'Photo',
         'web'      => 'Web',
         'social'   => 'Social',
+        'motion'   => 'Motion Design',
+        'print'    => 'Print',
     ];
 
     protected static function booted(): void
@@ -73,5 +77,15 @@ class Project extends Model
     public function getDateAttribute(): ?string
     {
         return $this->year;
+    }
+
+    /** URLs publiques des images de la galerie. */
+    public function getGalleryUrlsAttribute(): array
+    {
+        return collect($this->gallery ?? [])
+            ->filter(fn ($path) => Storage::disk('public')->exists($path))
+            ->map(fn ($path) => Storage::disk('public')->url($path))
+            ->values()
+            ->all();
     }
 }

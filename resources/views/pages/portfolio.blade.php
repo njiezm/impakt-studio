@@ -19,16 +19,20 @@
             <p class="text-white-50 fs-5 reveal">Un aperçu de notre créativité en action</p>
         </div>
 
-        <!-- Filtres -->
+        <!-- Filtres (dynamiques : seules les catégories présentes s'affichent) -->
+        @php($usedCategories = collect($projects)->pluck('category')->unique())
+        @if($usedCategories->count() > 1)
         <div class="text-center mb-5 reveal">
             <div class="filter-wrapper">
                 <button class="filter-btn active" data-filter="all"><span>Tout</span></button>
-                <button class="filter-btn" data-filter="branding"><span>Branding</span></button>
-                <button class="filter-btn" data-filter="video"><span>Vidéo</span></button>
-                <button class="filter-btn" data-filter="web"><span>Web</span></button>
-                <button class="filter-btn" data-filter="social"><span>Social</span></button>
+                @foreach(\App\Models\Project::CATEGORIES as $key => $label)
+                    @if($usedCategories->contains($key))
+                        <button class="filter-btn" data-filter="{{ $key }}"><span>{{ $label }}</span></button>
+                    @endif
+                @endforeach
             </div>
         </div>
+        @endif
 
         <!-- Grille de portfolio (dynamique) -->
         <div class="portfolio-grid" id="portfolio-grid">
@@ -96,18 +100,26 @@
             </div>
         </div>
 
+        @if(!empty($clients) && $clients->count())
         <div class="text-center mb-5 mt-5">
             <p class="font-hand text-yellow fs-2 reveal">Ils nous ont fait confiance</p>
         </div>
 
-        <!-- Logos clients -->
+        <!-- Logos clients (gérés depuis l'admin) -->
         <div class="clients-logos reveal">
-            @for($i = 1; $i <= 5; $i++)
+            @foreach($clients as $client)
                 <div class="client-logo">
-                    <img src="/images/clients/logo{{ $i }}.png" alt="Client {{ $i }}" loading="lazy" onerror="this.closest('.client-logo').style.display='none'">
+                    @if($client->url)
+                        <a href="{{ $client->url }}" target="_blank" rel="noopener" aria-label="{{ $client->name }}">
+                            <img src="{{ $client->logo }}" alt="{{ $client->name }}" loading="lazy">
+                        </a>
+                    @else
+                        <img src="{{ $client->logo }}" alt="{{ $client->name }}" loading="lazy">
+                    @endif
                 </div>
-            @endfor
+            @endforeach
         </div>
+        @endif
 
         <div class="text-center mt-5 pt-5 reveal">
             <a href="{{ route('contact') }}" class="btn-impakt hover-target" style="text-decoration: none;">Commencer votre projet</a>

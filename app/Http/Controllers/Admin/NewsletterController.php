@@ -15,6 +15,29 @@ class NewsletterController extends Controller
         ]);
     }
 
+    /** Marque un abonné comme désinscrit (sans supprimer sa ligne). */
+    public function unsubscribe(NewsletterSubscriber $subscriber)
+    {
+        $subscriber->update(['unsubscribed_at' => now()]);
+
+        return back()->with('success', $subscriber->email.' a été désinscrit(e).');
+    }
+
+    /** Réabonne un abonné précédemment désinscrit. */
+    public function resubscribe(NewsletterSubscriber $subscriber)
+    {
+        $subscriber->update(['unsubscribed_at' => null]);
+
+        return back()->with('success', $subscriber->email.' a été réabonné(e).');
+    }
+
+    public function destroy(NewsletterSubscriber $subscriber)
+    {
+        $subscriber->delete();
+
+        return back()->with('success', 'Abonné supprimé.');
+    }
+
     /** Export CSV de la liste des abonnés (pour import dans votre outil d'emailing). */
     public function export(): StreamedResponse
     {

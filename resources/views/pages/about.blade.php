@@ -37,9 +37,9 @@
             <div class="col-lg-6">
                 <div class="about-visual position-relative reveal">
                     <div class="about-image-composition">
-                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-main">
-                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-1">
-                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-2">
+                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-main">
+                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-1">
+                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-2">
                         <div class="experience-badge">
                             <span class="number">1+</span>
                             <span class="text">Ans d'expérience</span>
@@ -113,7 +113,7 @@
             <div class="col-lg-3 col-md-6">
                 <div class="team-member reveal">
                     <div class="member-img-wrapper">
-                        <img src="{{ asset('images/jien.png') }}" alt="Jie'n Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/jien/400/400.jpg'">
+                        <img src="{{ asset('images/jien.webp') }}" alt="Jie'n Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/jien/400/400.jpg'">
                         <div class="member-overlay">
                             <div class="member-social">
                                 <a href="https://impakt-studio.njiezm.fr/about" target="_blank" rel="noopener" aria-label="Site web"><i class="bi bi-globe2"></i></a>

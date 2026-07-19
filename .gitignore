@@ -13,7 +13,8 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# /public/build  -> volontairement versionné : l'hébergement (o2switch) n'a pas Node,
+# les assets compilés doivent donc être déployés avec le projet.
 /public/hot
 /public/storage
 /storage/*.key

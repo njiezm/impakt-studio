@@ -1,12 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'IMPAKT STUDIO - Agence Créative Digitale')
+@section('title', 'IMPAKT STUDIO — Agence Créative Digitale en Martinique')
+@section('meta_description', 'IMPAKT STUDIO, agence créative digitale en Martinique : stratégies disruptives, branding audacieux, production vidéo et web design qui convertit. Parlons de votre projet.')
 
 @section('content')
 <!-- Hero Section -->
-<section id="hero" class="hero min-vh-100 d-flex align-items-center">
+<section id="hero" class="hero d-flex align-items-center">
     <div class="container">
-        <div class="row align-items-center min-vh-100">
+        <div class="row align-items-center">
             <div class="col-lg-8">
                 <div class="hero-content">
                     <p class="font-hand text-yellow fs-2 mb-2 reveal">Une agence pas comme les autres...</p>
@@ -16,7 +17,7 @@
                         <span class="outline">Digital.</span>
                     </h1>
                     <p class="fs-5 text-white-50 mb-5 reveal">
-                        Stratégies disruptives, branding audacieux et production de contenu qui convertit. 
+                        Stratégies disruptives, branding audacieux et production de contenu qui convertit.
                         Nous sommes l'arme secrète de votre croissance.
                     </p>
                     <div class="hero-buttons reveal">
@@ -44,14 +45,14 @@
                         <p class="font-hand text-yellow fs-2 mb-3">Notre vision en action</p>
                         <h2 class="display-4 text-white">Créer des expériences qui marquent les esprits</h2>
                     </div>
-                    
+
                     <div class="video-wrapper position-relative rounded-4 overflow-hidden" style="background: var(--c-dark-grey);">
                         <!-- Vidéo de présentation -->
                         <video id="showreel-video" class="w-100" poster="/images/video-poster.jpg" controls>
                             <source src="/videos/impakt-studio-showreel.mp4" type="video/mp4">
                             Votre navigateur ne supporte pas les vidéos HTML5.
                         </video>
-                        
+
                         <!-- Overlay avec bouton de lecture personnalisé -->
                         <div id="video-overlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-black bg-opacity-50" style="cursor: pointer;">
                             <div class="play-button d-flex align-items-center justify-content-center rounded-circle bg-yellow" style="width: 80px; height: 80px;">
@@ -59,7 +60,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row mt-5">
                         <div class="col-md-4 text-center mb-4 mb-md-0 reveal" data-aos-delay="100">
                             <div class="stat-item">
@@ -87,7 +88,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Élément décoratif animé -->
     <div class="position-absolute top-50 start-0 translate-middle-y d-none d-lg-block" style="width: 200px; height: 200px; background: var(--c-yellow); border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; animation: pulse 8s infinite alternate; margin-left: -100px; filter: blur(40px); opacity: 0.3;"></div>
     <div class="position-absolute bottom-0 end-0 d-none d-lg-block" style="width: 250px; height: 250px; background: var(--c-yellow); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; animation: pulse 10s infinite alternate-reverse; margin-right: -125px; margin-bottom: -125px; filter: blur(40px); opacity: 0.3;"></div>
@@ -100,7 +101,7 @@
             <p class="font-hand text-yellow fs-2 mb-3 reveal">Nos réalisations</p>
             <h2 class="display-4 text-white reveal">Des chiffres qui parlent</h2>
         </div>
-        
+
         <div class="row g-4">
             <div class="col-6 col-md-3">
                 <div class="stat-box text-center position-relative reveal">
@@ -117,7 +118,7 @@
                     <div class="stat-glow"></div>
                 </div>
             </div>
-            
+
             <div class="col-6 col-md-3">
                 <div class="stat-box text-center position-relative reveal" data-aos-delay="100">
                     <div class="stat-icon-wrapper mb-3">
@@ -133,7 +134,7 @@
                     <div class="stat-glow"></div>
                 </div>
             </div>
-            
+
             <div class="col-6 col-md-3">
                 <div class="stat-box text-center position-relative reveal" data-aos-delay="200">
                     <div class="stat-icon-wrapper mb-3">
@@ -149,25 +150,25 @@
                     <div class="stat-glow"></div>
                 </div>
             </div>
-            
+
             <div class="col-6 col-md-3">
                 <div class="stat-box text-center position-relative reveal" data-aos-delay="300">
                     <div class="stat-icon-wrapper mb-3">
                         <div class="stat-icon-bg">
-                            <i class="bi bi-trophy-fill stat-icon"></i>
+                            <i class="bi bi-clock-history stat-icon"></i>
                         </div>
                     </div>
                     <div class="stat-number-wrapper">
-                        <span class="stat-number" data-target="12">0</span>
-                        <span class="stat-plus">+</span>
+                        <span class="stat-number" data-target="500">0</span>
+                        <span class="stat-plus">h</span>
                     </div>
-                    <p class="stat-label">Devis</p>
+                    <p class="stat-label">de création</p>
                     <div class="stat-glow"></div>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <!-- Background animated elements -->
     <div class="position-absolute top-0 start-0 w-100 h-100">
         <div class="stat-bg-shape stat-shape-1"></div>
@@ -177,46 +178,46 @@
 </section>
 @endsection
 
-
+@push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Gestion de la vidéo
         const video = document.getElementById('showreel-video');
         const overlay = document.getElementById('video-overlay');
-        
+
         if (overlay && video) {
             overlay.addEventListener('click', function() {
                 video.play();
                 overlay.style.display = 'none';
             });
-            
+
             video.addEventListener('pause', function() {
                 if (video.currentTime < video.duration - 1) {
                     overlay.style.display = 'flex';
                 }
             });
-            
+
             video.addEventListener('ended', function() {
                 overlay.style.display = 'flex';
             });
         }
-        
+
         // Animation des compteurs - Version améliorée
         const statNumbers = document.querySelectorAll('.stat-number');
         const animationDuration = 2000; // 2 secondes
         const frameRate = 60; // 60 fps
         const totalFrames = animationDuration / (1000 / frameRate);
-        
+
         const animateCounter = (element) => {
             const target = parseInt(element.getAttribute('data-target'));
             const increment = target / totalFrames;
             let current = 0;
             let frame = 0;
-            
+
             const updateCounter = () => {
                 frame++;
                 current += increment;
-                
+
                 if (frame < totalFrames) {
                     element.textContent = Math.ceil(current);
                     requestAnimationFrame(updateCounter);
@@ -224,22 +225,22 @@
                     element.textContent = target;
                 }
             };
-            
+
             updateCounter();
         };
-        
+
         // Observer pour déclencher l'animation quand visible
         const observerOptions = {
             threshold: 0.5,
             rootMargin: '0px 0px -100px 0px'
         };
-        
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting && !entry.target.classList.contains('animated')) {
                     animateCounter(entry.target);
                     entry.target.classList.add('animated');
-                    
+
                     // Ajouter un effet visuel quand l'animation se termine
                     setTimeout(() => {
                         entry.target.parentElement.classList.add('animation-complete');
@@ -247,29 +248,38 @@
                 }
             });
         }, observerOptions);
-        
+
         // Observer chaque compteur
         statNumbers.forEach(counter => {
             observer.observe(counter);
         });
-        
+
         // Effet de survol sur les boîtes de stats
         const statBoxes = document.querySelectorAll('.stat-box');
         statBoxes.forEach(box => {
             box.addEventListener('mouseenter', function() {
                 this.querySelector('.stat-glow').style.opacity = '1';
             });
-            
+
             box.addEventListener('mouseleave', function() {
                 this.querySelector('.stat-glow').style.opacity = '0';
             });
         });
     });
 </script>
+@endpush
 
-
-
+@push('styles')
 <style>
+/* Hero : hauteur ajustée (évite le grand vide sous le navbar fixe) */
+#hero {
+    min-height: calc(100vh - 260px);
+    padding-top: 0;
+}
+@media (max-width: 991px) {
+    #hero { min-height: auto; padding-top: 0.5rem; padding-bottom: 2rem; }
+}
+
 /* Styles pour la section stats améliorée */
 .stats-section {
     background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
@@ -424,9 +434,10 @@
     .stat-number {
         font-size: 2.5rem;
     }
-    
+
     .stat-box {
         padding: 1.5rem 0.5rem;
     }
 }
 </style>
+@endpush

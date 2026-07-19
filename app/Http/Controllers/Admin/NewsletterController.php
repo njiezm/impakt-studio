@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\NewsletterSubscriber;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class NewsletterController extends Controller
+{
+    public function index()
+    {
+        return view('admin.newsletter.index', [
+            'subscribers' => NewsletterSubscriber::latest()->paginate(30),
+        ]);
+    }
+
+    /** Export CSV de la liste des abonnés (pour import dans votre outil d'emailing). */
+    public function export(): StreamedResponse
+    {
+        $filename = 'newsletter-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['email', 'source', 'inscrit_le']);
+            NewsletterSubscriber::orderBy('created_at')->chunk(200, function ($rows) use ($handle) {
+                foreach ($rows as $row) {
+                    fputcsv($handle, [$row->email, $row->source, $row->created_at]);
+                }
+            });
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+}

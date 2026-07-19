@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Google Maps (embed / clé optionnelle)
+    'google' => [
+        'maps_embed_query' => env('GOOGLE_MAPS_QUERY', 'IMPAKT STUDIO, Martinique'),
+        'business_url'     => env('GOOGLE_BUSINESS_URL', ''),
+    ],
+
 ];

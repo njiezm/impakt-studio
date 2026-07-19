@@ -3,8 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'IMPAKT STUDIO - Agence de Communication Digitale')</title>
-    
+
+    @php($pageTitle = trim(html_entity_decode(strip_tags($__env->yieldContent('title', config('agency.name').' — '.config('agency.tagline'))), ENT_QUOTES)))
+    @php($metaDescription = trim(html_entity_decode(strip_tags($__env->yieldContent('meta_description', 'Agence de communication digitale en Martinique : branding, production vidéo, web design et stratégie digitale. Créons ensemble un impact qui convertit.')), ENT_QUOTES)))
+    <title>{{ $pageTitle }}</title>
+
+    <!-- SEO -->
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="{{ config('agency.name') }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="theme-color" content="#0a0a0a">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config('agency.name') }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/logo.png') }}">
+    <meta property="og:locale" content="fr_FR">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ asset('images/logo.png') }}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
+
+    <!-- Données structurées : entreprise locale (SEO local Martinique) -->
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'ProfessionalService',
+        'name' => config('agency.name'),
+        'description' => $metaDescription,
+        'url' => url('/'),
+        'email' => config('agency.email'),
+        'telephone' => config('agency.phone_e164'),
+        'image' => asset('images/og-image.jpg'),
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => config('agency.address.street'),
+            'postalCode' => config('agency.address.postal_code'),
+            'addressLocality' => config('agency.address.city'),
+            'addressRegion' => config('agency.address.region'),
+            'addressCountry' => config('agency.address.country'),
+        ],
+        'geo' => [
+            '@type' => 'GeoCoordinates',
+            'latitude' => config('agency.geo.lat'),
+            'longitude' => config('agency.geo.lng'),
+        ],
+        'sameAs' => array_values(array_filter([
+            config('agency.social.instagram'),
+            config('agency.social.linkedin'),
+            config('agency.social.youtube'),
+        ])),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     
@@ -42,7 +103,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: var(--c-black);
+            background-color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -63,10 +124,16 @@
             color: white;
             margin-bottom: 1rem;
         }
+        .loading-logo-img {
+            width: 240px;
+            max-width: 72vw;
+            height: auto;
+            margin-bottom: 1.5rem;
+        }
         .loading-bar {
             width: 200px;
             height: 4px;
-            background-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.1);
             border-radius: 2px;
             overflow: hidden;
             margin: 0 auto;
@@ -88,7 +155,6 @@
             color: var(--c-text-light);
             font-family: var(--f-body);
             overflow-x: hidden;
-            cursor: none;
             transition: background-color 0.5s ease, color 0.5s ease;
         }
 
@@ -116,7 +182,7 @@
             display: inline-block;
         }
 
-        /* Custom Cursor */
+        /* Custom Cursor — masqué par défaut, activé uniquement sur pointeur fin (desktop) */
         .cursor-dot, .cursor-outline {
             position: fixed;
             top: 0; left: 0;
@@ -125,7 +191,11 @@
             z-index: 9999;
             pointer-events: none;
             mix-blend-mode: difference;
+            display: none;
         }
+        body.custom-cursor-active { cursor: none; }
+        body.custom-cursor-active .cursor-dot,
+        body.custom-cursor-active .cursor-outline { display: block; }
         .cursor-dot {
             width: 8px;
             height: 8px;
@@ -143,17 +213,18 @@
             background-color: rgba(255, 255, 255, 0.2);
         }
 
-        /* Navbar */
+        /* Navbar (fond blanc pour laisser ressortir le logo noir & jaune) */
         .navbar {
-            padding: 1rem 0;
-            background: rgba(10, 10, 10, 0.98);
-            border-bottom: 1px solid rgba(255, 207, 28, 0.2);
+            padding: 0.6rem 0;
+            background: #ffffff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
             z-index: 1000;
             transition: all 0.3s ease;
         }
         .navbar.scrolled {
-            padding: 0.5rem 0;
-            background: rgba(10, 10, 10, 0.99);
+            padding: 0.4rem 0;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         }
         
         /* Logo */
@@ -184,23 +255,42 @@
         .logo-sub-text span {
             color: var(--c-yellow);
         }
+        /* Logo image sur pastille blanche (garde les couleurs de marque, dont le jaune) */
+        .brand-logo-chip {
+            background: #fff;
+            padding: 8px 14px;
+            border-radius: 14px;
+            display: inline-block;
+            line-height: 0;
+        }
+        .navbar-logo-img {
+            height: 58px;
+            width: auto;
+            transition: height 0.3s ease;
+        }
+        .navbar.scrolled .navbar-logo-img { height: 48px; }
+        @media (max-width: 575.98px) {
+            .navbar-logo-img { height: 44px; }
+        }
 
         /* Navigation Links */
         .nav-link {
-            color: white !important;
+            color: #0a0a0a !important;
             font-family: var(--f-heading);
             font-weight: 600;
             text-transform: uppercase;
             font-size: 0.9rem;
             margin: 0 10px;
             position: relative;
-            opacity: 0.7;
+            opacity: 0.75;
             transition: all 0.3s ease;
         }
         .nav-link:hover, .nav-link.active {
             opacity: 1;
-            color: var(--c-yellow) !important;
+            color: #000 !important;
         }
+        .nav-link.active::after,
+        .nav-link:hover::after { background-color: var(--c-yellow); }
         .nav-link::after {
             content: '';
             position: absolute;
@@ -229,7 +319,7 @@
             border: 2px solid var(--c-yellow);
             color: var(--c-yellow);
             background: transparent;
-            cursor: none;
+            text-decoration: none;
         }
         .theme-yellow .btn-impakt {
             border-color: var(--c-black);
@@ -318,10 +408,11 @@
 
         @media (max-width: 991px) {
             .navbar-collapse {
-                background: var(--c-black);
+                background: #ffffff;
                 padding: 1rem;
                 margin-top: 10px;
                 border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.12);
             }
             body { cursor: auto; }
             .cursor-dot, .cursor-outline { display: none; }
@@ -332,8 +423,8 @@
 }
 /* Bullet blanc */
 .phone-bullet {
-    background: white;
-    color: black;
+    background: #0a0a0a;
+    color: #fff;
     padding: 8px 20px;
     border-radius: 50px;
     font-weight: 600;
@@ -344,7 +435,18 @@
 
 .phone-bullet:hover {
     background: var(--c-yellow);
-    color: black;
+    color: #000;
+}
+
+/* Bouton "Devis Gratuit" dans le navbar blanc */
+.navbar .btn-impakt {
+    color: #0a0a0a;
+    border-color: #0a0a0a;
+}
+.navbar .btn-impakt:hover {
+    background-color: var(--c-yellow);
+    border-color: var(--c-yellow);
+    color: #000;
 }
 
 /* Modal */
@@ -435,13 +537,48 @@
 .close-modal:hover {
     color: var(--c-yellow);
 }
+
+/* Accessibilité : réduction des animations & curseur système si demandé */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+    body { cursor: auto !important; }
+    .cursor-dot, .cursor-outline { display: none !important; }
+}
+
+/* Focus visible clavier (accessibilité) */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--c-yellow);
+    outline-offset: 2px;
+}
+
+/* Lien d'évitement (skip link) */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--c-yellow);
+    color: var(--c-black);
+    padding: 10px 16px;
+    z-index: 10001;
+    font-weight: 700;
+}
+.skip-link:focus { left: 8px; top: 8px; }
     </style>
+    @stack('styles')
 </head>
 <body class="theme-dark">
+    <!-- Lien d'évitement (accessibilité clavier) -->
+    <a href="#main-content" class="skip-link">Aller au contenu</a>
+
     <!-- Loading Screen -->
-    <div class="loading-screen" id="loadingScreen">
+    <div class="loading-screen" id="loadingScreen" aria-hidden="true">
         <div class="loading-content">
-            <div class="loading-logo">IMPAKT STUDIO</div>
+            <img src="{{ asset('images/logo.png') }}" alt="IMPAKT STUDIO" class="loading-logo-img">
             <div class="loading-bar">
                 <div class="loading-progress"></div>
             </div>
@@ -449,19 +586,22 @@
     </div>
 
     <!-- Curseur Personnalisé -->
-    <div class="cursor-dot"></div>
-    <div class="cursor-outline"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <div class="cursor-outline" aria-hidden="true"></div>
 
     <!-- Navigation -->
     @include('partials.navbar')
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main class="main-content" id="main-content">
         @yield('content')
     </main>
 
     <!-- Footer -->
     @include('partials.footer')
+
+    <!-- Bandeau cookies (RGPD) -->
+    @include('partials.cookie-consent')
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -474,19 +614,29 @@
             once: true
         });
 
-        // Loading Screen
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('loadingScreen').classList.add('hide');
-            }, 1500);
-        });
+        // Loading Screen — masqué dès que la page est prête (avec léger délai visuel)
+        const hideLoader = () => {
+            const loader = document.getElementById('loadingScreen');
+            if (loader) loader.classList.add('hide');
+        };
+        window.addEventListener('load', () => setTimeout(hideLoader, 400));
+        // Filet de sécurité : ne jamais rester bloqué sur le loader
+        setTimeout(hideLoader, 3000);
 
         // Custom Cursor
         document.addEventListener('DOMContentLoaded', function() {
             const cursorDot = document.querySelector('.cursor-dot');
             const cursorOutline = document.querySelector('.cursor-outline');
-            
-            if (window.matchMedia("(pointer: fine)").matches && cursorDot && cursorOutline) {
+
+            // Curseur personnalisé : uniquement sur périphériques à pointeur fin (souris),
+            // jamais sur tactile/mobile (évite les bugs d'affichage).
+            const hasFinePointer = window.matchMedia("(pointer: fine)").matches
+                && !window.matchMedia("(pointer: coarse)").matches
+                && !('ontouchstart' in window);
+
+            if (hasFinePointer && cursorDot && cursorOutline) {
+                document.body.classList.add('custom-cursor-active');
+
                 window.addEventListener('mousemove', (e) => {
                     const posX = e.clientX;
                     const posY = e.clientY;
@@ -535,5 +685,6 @@ function closeContactModal() {
 
     @section('scripts')
     @show
+    @stack('scripts')
 </body>
 </html>

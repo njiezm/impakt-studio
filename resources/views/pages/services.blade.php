@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Nos Prestations - IMPAKT STUDIO')
+@section('title', 'Nos Prestations — IMPAKT STUDIO')
+@section('meta_description', 'Découvrez les prestations IMPAKT STUDIO en Martinique : branding & identité, production vidéo, web design et stratégie digitale sur mesure.')
 
 @section('content')
 <section class="services-section py-5 position-relative overflow-hidden">
@@ -152,7 +153,7 @@
 </section>
 @endsection
 
-
+@push('styles')
 <style>
 /* Styles pour la section Services */
 .services-section {
@@ -335,3 +336,4 @@
     }
 }
 </style>
+@endpush

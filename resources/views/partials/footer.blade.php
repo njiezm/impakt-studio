@@ -1,22 +1,27 @@
 <footer class="footer py-5 bg-black text-white">
     <div class="container">
         <div class="row">
-            <div class="col-lg-4 mb-4">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <span class="d-inline-block mb-3" style="background:#fff;padding:10px 16px;border-radius:14px;line-height:0;">
+                    <img src="{{ asset('images/logo.png') }}" alt="{{ config('agency.name') }}" style="height:52px;width:auto;">
+                </span>
                 <h4 class="font-hand fs-2 text-yellow mb-3">Restons connectés</h4>
                 <p class="mb-3">Prêts à créer l'IMPACT ?</p>
                 <div class="d-flex gap-3">
-                    <a href="https://www.instagram.com/impakt.studio.mq/" class="social-icon hover-target">
+                    <a href="{{ config('agency.social.instagram') }}" class="social-icon hover-target" target="_blank" rel="noopener" aria-label="Instagram">
                         <i class="bi bi-instagram text-white fs-5"></i>
                     </a>
-                    <a href="https://www.linkedin.com/company/impakt-studio-martinique/" class="social-icon hover-target">
+                    <a href="{{ config('agency.social.linkedin') }}" class="social-icon hover-target" target="_blank" rel="noopener" aria-label="LinkedIn">
                         <i class="bi bi-linkedin text-white fs-5"></i>
                     </a>
-                    <a href="#" class="social-icon hover-target">
+                    @if(config('agency.social.youtube'))
+                    <a href="{{ config('agency.social.youtube') }}" class="social-icon hover-target" target="_blank" rel="noopener" aria-label="YouTube">
                         <i class="bi bi-youtube text-white fs-5"></i>
                     </a>
+                    @endif
                 </div>
             </div>
-            <div class="col-lg-4 mb-4">
+            <div class="col-lg-3 col-md-6 mb-4">
                 <h4 class="font-hand fs-2 text-yellow mb-3">Navigation</h4>
                 <ul class="list-unstyled">
                     <li class="mb-2"><a href="{{ route('home') }}" class="text-white-50 text-decoration-none hover-target">Accueil</a></li>
@@ -26,16 +31,40 @@
                     <li class="mb-2"><a href="{{ route('contact') }}" class="text-white-50 text-decoration-none hover-target">Contact</a></li>
                 </ul>
             </div>
-            <div class="col-lg-4 mb-4">
+            <div class="col-lg-3 col-md-6 mb-4">
                 <h4 class="font-hand fs-2 text-yellow mb-3">Contact</h4>
-                <p class="mb-2"><i class="bi bi-geo-alt text-yellow me-2"></i> 97231 Le Robert, Martinique</p>
-                <p class="mb-2"><i class="bi bi-telephone text-yellow me-2"></i> +596 696 74 22 44</p>
-                <p class="mb-2"><i class="bi bi-envelope text-yellow me-2"></i> impakt.studio@gmail.com</p>
+                <p class="mb-2"><i class="bi bi-geo-alt text-yellow me-2"></i> {{ config('agency.address.postal_code') }} {{ config('agency.address.city') }}, {{ config('agency.address.region') }}</p>
+                <p class="mb-2"><a href="tel:{{ config('agency.phone_e164') }}" class="text-white-50 text-decoration-none hover-target"><i class="bi bi-telephone text-yellow me-2"></i> {{ config('agency.phone') }}</a></p>
+                <p class="mb-2"><a href="mailto:{{ config('agency.email') }}" class="text-white-50 text-decoration-none hover-target"><i class="bi bi-envelope text-yellow me-2"></i> {{ config('agency.email') }}</a></p>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h4 class="font-hand fs-2 text-yellow mb-3">Newsletter</h4>
+                <p class="mb-3 text-white-50">Recevez nos actus & conseils.</p>
+                @if(session('newsletter_success'))
+                    <div class="alert alert-success py-2 px-3 small">{{ session('newsletter_success') }}</div>
+                @endif
+                <form action="{{ route('newsletter.subscribe') }}" method="POST" class="d-flex flex-column gap-2">
+                    @csrf
+                    {{-- Honeypot anti-bot --}}
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" class="d-none" aria-hidden="true">
+                    <div class="input-group">
+                        <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Votre email" aria-label="Votre email" required>
+                        <button class="btn btn-warning fw-bold" type="submit" aria-label="S'inscrire"><i class="bi bi-send"></i></button>
+                    </div>
+                    @error('email')<small class="text-warning">{{ $message }}</small>@enderror
+                </form>
             </div>
         </div>
         <hr class="my-4 border-secondary">
-        <div class="text-center">
-            <p class="mb-0">&copy; {{ date('Y') }} IMPAKT STUDIO - Tous droits réservés</p>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <p class="mb-0 text-white-50 small">&copy; {{ date('Y') }} {{ config('agency.name') }} — Tous droits réservés</p>
+            <ul class="list-inline mb-0 small">
+                <li class="list-inline-item"><a href="{{ route('mentions-legales') }}" class="text-white-50 text-decoration-none hover-target">Mentions légales</a></li>
+                <li class="list-inline-item text-secondary">·</li>
+                <li class="list-inline-item"><a href="{{ route('confidentialite') }}" class="text-white-50 text-decoration-none hover-target">Confidentialité</a></li>
+                <li class="list-inline-item text-secondary">·</li>
+                <li class="list-inline-item"><a href="{{ route('cgv') }}" class="text-white-50 text-decoration-none hover-target">CGV</a></li>
+            </ul>
         </div>
     </div>
 </footer>

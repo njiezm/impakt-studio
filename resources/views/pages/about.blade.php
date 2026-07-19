@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'L\'Agence - IMPAKT STUDIO')
+@section('title', "L'Agence — IMPAKT STUDIO")
+@section('meta_description', "Rencontrez IMPAKT STUDIO, agence de communication digitale en Martinique. Notre vision, notre équipe et notre approche créative au service de votre marque.")
 
 @section('content')
 <!-- Section Histoire et Mission -->
@@ -36,9 +37,9 @@
             <div class="col-lg-6">
                 <div class="about-visual position-relative reveal">
                     <div class="about-image-composition">
-                        <img src="https://picsum.photos/seed/team1/500/600.jpg" alt="Notre équipe" class="img-main">
-                        <img src="https://picsum.photos/seed/office1/300/300.jpg" alt="Notre bureau" class="img-sub img-sub-1">
-                        <img src="https://picsum.photos/seed/meeting1/250/250.jpg" alt="Réunion créative" class="img-sub img-sub-2">
+                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-main">
+                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-1">
+                        <img src="{{ asset('images/jien.png') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-2">
                         <div class="experience-badge">
                             <span class="number">1+</span>
                             <span class="text">Ans d'expérience</span>
@@ -108,83 +109,87 @@
         </div>
 
         <div class="row g-4 justify-content-center">
+            <!-- Jie'n Zamon -->
             <div class="col-lg-3 col-md-6">
                 <div class="team-member reveal">
                     <div class="member-img-wrapper">
-                        <img src="https://picsum.photos/seed/jean/400x400.jpg" alt="Jean Dupont" class="member-img">
+                        <img src="{{ asset('images/jien.png') }}" alt="Jie'n Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/jien/400/400.jpg'">
                         <div class="member-overlay">
                             <div class="member-social">
-                                <a href="#"><i class="bi bi-linkedin"></i></a>
-                                <a href="#"><i class="bi bi-twitter"></i></a>
-                                <a href="#"><i class="bi bi-dribbble"></i></a>
+                                <a href="https://impakt-studio.njiezm.fr/about" target="_blank" rel="noopener" aria-label="Site web"><i class="bi bi-globe2"></i></a>
+                                <a href="{{ config('agency.social.instagram') }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                             </div>
                         </div>
                     </div>
                     <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Jean Dupont</h5>
-                        <p class="text-yellow">Directeur Créatif</p>
+                        <h5 class="text-white">Jie'n Zamon</h5>
+                        <p class="text-yellow">Fondatrice &amp; Directrice Créative</p>
                     </div>
                 </div>
             </div>
+            <!-- N'jie Zamon -->
             <div class="col-lg-3 col-md-6">
                 <div class="team-member reveal" data-aos-delay="100">
                     <div class="member-img-wrapper">
-                        <img src="https://picsum.photos/seed/marie/400x400.jpg" alt="Marie Martin" class="member-img">
+                        <img src="{{ asset('images/njie.png') }}" alt="N'jie Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/njie/400/400.jpg'">
                         <div class="member-overlay">
                             <div class="member-social">
-                                <a href="#"><i class="bi bi-linkedin"></i></a>
-                                <a href="#"><i class="bi bi-twitter"></i></a>
-                                <a href="#"><i class="bi bi-dribbble"></i></a>
+                                <a href="https://www.linkedin.com/in/n-jie-zamon/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                                <a href="https://njiezm.fr" target="_blank" rel="noopener" aria-label="Site web"><i class="bi bi-globe2"></i></a>
+                                <a href="https://www.instagram.com/njiezm.fr/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                             </div>
                         </div>
                     </div>
                     <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Marie Martin</h5>
-                        <p class="text-yellow">Directrice Stratégie</p>
+                        <h5 class="text-white">N'jie Zamon</h5>
+                        <p class="text-yellow">Web Designer</p>
                     </div>
                 </div>
             </div>
+            <!-- Steve -->
             <div class="col-lg-3 col-md-6">
                 <div class="team-member reveal" data-aos-delay="200">
                     <div class="member-img-wrapper">
-                        <img src="https://picsum.photos/seed/paul/400x400.jpg" alt="Paul Bernard" class="member-img">
+                        <img src="{{ asset('images/steve.png') }}" alt="Steve" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/steve/400/400.jpg'">
                         <div class="member-overlay">
                             <div class="member-social">
-                                <a href="#"><i class="bi bi-linkedin"></i></a>
-                                <a href="#"><i class="bi bi-twitter"></i></a>
-                                <a href="#"><i class="bi bi-vimeo"></i></a>
+                                <span class="member-role-icon"><i class="bi bi-camera"></i></span>
                             </div>
                         </div>
                     </div>
                     <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Paul Bernard</h5>
-                        <p class="text-yellow">Réalisateur</p>
+                        <h5 class="text-white">Steve</h5>
+                        <p class="text-yellow">Photographe</p>
                     </div>
                 </div>
             </div>
+            <!-- Andy -->
             <div class="col-lg-3 col-md-6">
                 <div class="team-member reveal" data-aos-delay="300">
                     <div class="member-img-wrapper">
-                        <img src="https://picsum.photos/seed/sophie/400x400.jpg" alt="Sophie Laurent" class="member-img">
+                        <img src="{{ asset('images/andy.png') }}" alt="Andy" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/andy/400/400.jpg'">
                         <div class="member-overlay">
                             <div class="member-social">
-                                <a href="#"><i class="bi bi-linkedin"></i></a>
-                                <a href="#"><i class="bi bi-twitter"></i></a>
-                                <a href="#"><i class="bi bi-behance"></i></a>
+                                <span class="member-role-icon"><i class="bi bi-camera"></i></span>
                             </div>
                         </div>
                     </div>
                     <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Sophie Laurent</h5>
-                        <p class="text-yellow">Web Designer</p>
+                        <h5 class="text-white">Andy</h5>
+                        <p class="text-yellow">Photographe</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="text-center mt-5 pt-5 reveal">
-            <p class="text-white-50 mb-3">Vous avez le talent pour nous rejoindre ?</p>
-            <a href="#" class="btn-outline-impakt hover-target">Voir les offres</a>
+        <div class="join-team reveal mt-5">
+            <div class="join-team-inner">
+                <div>
+                    <p class="font-hand text-yellow fs-3 mb-1">On recrute !</p>
+                    <h3 class="text-white mb-0">Vous avez le talent pour nous rejoindre ?</h3>
+                </div>
+                <a href="{{ route('contact') }}" class="btn-impakt hover-target">Voir les offres</a>
+            </div>
         </div>
     </div>
 </section>
@@ -201,6 +206,7 @@
 </section>
 @endsection
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Système de révélation au scroll avec Intersection Observer
@@ -223,7 +229,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+@endpush
 
+@push('styles')
 <style>
 /* Section Histoire */
 .about-hero {
@@ -383,7 +391,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .member-img {
     width: 100%;
-    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     display: block;
     transition: transform 0.5s ease;
 }
@@ -443,6 +452,43 @@ document.addEventListener('DOMContentLoaded', function() {
     color: var(--c-black);
 }
 
+/* Bloc "On recrute" */
+.join-team {
+    background: linear-gradient(135deg, rgba(255,207,28,.08), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,207,28,.25);
+    border-radius: 20px;
+    padding: 2rem 2.5rem;
+}
+.join-team-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+.join-team-inner h3 { font-size: 1.5rem; }
+@media (max-width: 767.98px) {
+    .join-team { text-align: center; padding: 1.8rem; }
+    .join-team-inner { justify-content: center; }
+}
+
+/* Icône de rôle (photographes, sans lien) */
+.member-role-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--c-yellow);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+}
+.member-img-wrapper:hover .member-role-icon {
+    transform: translateY(0);
+}
+
 /* Section CTA */
 .cta-section {
     background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
@@ -491,3 +537,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 }
 </style>
+@endpush

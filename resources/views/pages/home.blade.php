@@ -47,18 +47,20 @@
                     </div>
 
                     <div class="video-wrapper position-relative rounded-4 overflow-hidden" style="background: var(--c-dark-grey);">
-                        <!-- Vidéo de présentation -->
-                        <video id="showreel-video" class="w-100" poster="/images/video-poster.jpg" controls>
-                            <source src="/videos/impakt-studio-showreel.mp4" type="video/mp4">
+                        {{--
+                            Habillage décoratif : lecture automatique, en boucle, sans son
+                            et sans contrôles. `muted` et `playsinline` sont indispensables,
+                            les navigateurs bloquent tout démarrage automatique sonore.
+                        --}}
+                        <video id="showreel-video" class="w-100 d-block"
+                               poster="{{ asset('images/video-poster.jpg') }}"
+                               autoplay muted loop playsinline
+                               preload="auto"
+                               disablepictureinpicture
+                               aria-label="Habillage animé IMPAKT STUDIO">
+                            <source src="{{ asset('videos/video.mp4') }}" type="video/mp4">
                             Votre navigateur ne supporte pas les vidéos HTML5.
                         </video>
-
-                        <!-- Overlay avec bouton de lecture personnalisé -->
-                        <div id="video-overlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-black bg-opacity-50" style="cursor: pointer;">
-                            <div class="play-button d-flex align-items-center justify-content-center rounded-circle bg-yellow" style="width: 80px; height: 80px;">
-                                <i class="bi bi-play-fill fs-1 text-black"></i>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="row mt-5">
@@ -181,25 +183,24 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Gestion de la vidéo
+        // Habillage vidéo : muet et en boucle, aucun contrôle à piloter.
         const video = document.getElementById('showreel-video');
-        const overlay = document.getElementById('video-overlay');
 
-        if (overlay && video) {
-            overlay.addEventListener('click', function() {
-                video.play();
-                overlay.style.display = 'none';
-            });
+        if (video) {
+            // Certains navigateurs refusent encore l'autoplay au premier rendu :
+            // on relance dès que la section entre dans le champ de vision.
+            const tryPlay = () => video.play().catch(() => {});
 
-            video.addEventListener('pause', function() {
-                if (video.currentTime < video.duration - 1) {
-                    overlay.style.display = 'flex';
-                }
-            });
-
-            video.addEventListener('ended', function() {
-                overlay.style.display = 'flex';
-            });
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                // Respect du réglage système : on garde l'image d'affiche figée.
+                video.removeAttribute('autoplay');
+                video.pause();
+            } else {
+                tryPlay();
+                new IntersectionObserver((entries) => {
+                    entries.forEach((e) => (e.isIntersecting ? tryPlay() : video.pause()));
+                }, { threshold: 0.25 }).observe(video);
+            }
         }
 
         // Animation des compteurs - Version améliorée

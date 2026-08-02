@@ -10,14 +10,13 @@
 
 @section('content')
 @php
-    $site = preg_replace('#^https?://#', '', rtrim(url('/'), '/'));
     $kitData = [
         'brand' => $brand,
         'agency' => [
             'name'     => $agency['name'],
             'phone'    => $agency['phone'],
             'email'    => $agency['email'],
-            'site'     => $site,
+            'site'     => $agency['site'],
             'city'     => $agency['address']['city'],
             'region'   => $agency['address']['region'],
             'claim'    => $brand['voice']['claim'],

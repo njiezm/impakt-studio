@@ -17,6 +17,11 @@ return [
     // Contact
     'email'         => env('AGENCY_EMAIL', 'impakt.studio.mq@gmail.com'),
     'email_contact' => env('AGENCY_EMAIL', 'impakt.studio.mq@gmail.com'),
+
+    // Domaine affiché sur les supports de communication (affiches, flyers, vidéos…).
+    // Volontairement indépendant de l'URL d'hébergement : on imprime le domaine
+    // commercial, jamais le sous-domaine technique ni l'adresse de développement.
+    'site'          => env('AGENCY_SITE', 'impakt-studio.fr'),
     'phone'         => '+596 696 74 22 44',
     'phone_e164'    => '+596696742244',
     'whatsapp'      => '596696742244',

@@ -18,6 +18,7 @@ class PagesTest extends TestCase
         return [
             ['home'], ['services'], ['portfolio'], ['about'], ['contact'],
             ['mentions-legales'], ['confidentialite'], ['cgv'], ['sitemap'],
+            ['kit.communication'],
         ];
     }
 

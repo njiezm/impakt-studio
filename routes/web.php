@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\KitController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
 use App\Models\Project;
@@ -18,6 +19,9 @@ Route::get('/portfolio', [PageController::class, 'portfolio'])->name('portfolio'
 Route::get('/portfolio/{slug}', [PageController::class, 'projectShow'])->name('portfolio.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+
+// Kit de communication (charte graphique + supports téléchargeables)
+Route::get('/kit/communication', [KitController::class, 'communication'])->name('kit.communication');
 
 // Soumission du formulaire de contact (limité pour éviter le spam)
 Route::post('/contact', [PageController::class, 'submitContact'])

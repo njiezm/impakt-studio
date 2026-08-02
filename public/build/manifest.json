@@ -352,7 +352,7 @@
     "src": "node_modules/bootstrap-icons/font/fonts/bootstrap-icons.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BYtp8NDl.css",
+    "file": "assets/app-ldotEK6d.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -385,7 +385,7 @@
     "isEntry": true
   },
   "resources/js/kit.js": {
-    "file": "assets/kit-D6VigusJ.js",
+    "file": "assets/kit-Dsc4sf3G.js",
     "name": "kit",
     "src": "resources/js/kit.js",
     "isEntry": true

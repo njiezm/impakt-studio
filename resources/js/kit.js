@@ -12,7 +12,7 @@ import {
     KIT, prepareAssets, buildSvg, exportPng, exportPdf, exportSvg, exportLabel,
     embeddedFontCss, invertInk, flatten, download,
 } from './kit/render.js';
-import { SCENES, createPlayer, recordScene, exportFrame, pickMime } from './kit/motion.js';
+import { SCENES, showreelScenes, createPlayer, recordScene, exportFrame, pickMime } from './kit/motion.js';
 
 const FAMILIES = { print: 'Imprimé', digital: 'Digital & réseaux', charte: 'Charte' };
 const TONES = { sombre: 'Fond noir', clair: 'Fond blanc', jaune: 'Fond jaune' };
@@ -60,13 +60,47 @@ async function loadFonts() {
     await document.fonts.ready;
 }
 
-const toImage = (src) =>
+const toImage = (src, anonymous = false) =>
     new Promise((resolve, reject) => {
         const img = new Image();
+        if (anonymous) img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = () => reject(new Error(`image illisible : ${src}`));
         img.src = src;
     });
+
+/** Vérifie qu'une image peut être dessinée sans rendre le canvas inexportable. */
+function canvasSafe(img) {
+    try {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 2;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, 2, 2);
+        ctx.getImageData(0, 0, 1, 1);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Charge les visuels des réalisations pour le showreel.
+ * Un visuel hébergé sur un autre domaine ne peut alimenter un canvas exportable
+ * que si ce domaine autorise le CORS. On tente donc le chargement en mode
+ * anonyme puis on vérifie que le canvas reste « propre » : au moindre refus, le
+ * projet retombe sur sa tuile de marque au lieu de casser tous les exports.
+ */
+async function loadProjects(projects) {
+    return Promise.all(projects.map(async (p) => {
+        if (!p.image) return { ...p, img: null };
+        try {
+            const img = await toImage(p.image, !p.local);
+            return { ...p, img: canvasSafe(img) ? img : null };
+        } catch {
+            return { ...p, img: null };
+        }
+    }));
+}
 
 /* --------------------------------------------------------- cartes supports */
 
@@ -376,20 +410,32 @@ function wireScene(scene, card, env) {
     }, { threshold: 0.15 }).observe(card);
 }
 
-function buildScenes(env) {
+function buildScenes(env, scenes) {
     const grid = $('#kitMotion');
     if (!grid) return;
 
     const mime = pickMime();
     const info = $('#kitMotionSupport');
     if (info) {
-        info.textContent = mime
+        const parts = [];
+        parts.push(mime
             ? `Export vidéo disponible dans ce navigateur : ${mime.label}. L’enregistrement se fait en temps réel.`
-            : 'Ce navigateur ne prend pas en charge l’enregistrement vidéo. Les séquences restent lisibles et exportables en image.';
+            : 'Ce navigateur ne prend pas en charge l’enregistrement vidéo. Les séquences restent lisibles et exportables en image.');
+
+        const projects = env.projects || [];
+        if (projects.length) {
+            const usable = projects.filter((p) => p.img).length;
+            parts.push(`Showreel construit depuis ${projects.length} réalisation${projects.length > 1 ? 's' : ''} publiée${projects.length > 1 ? 's' : ''}`
+                + (usable === projects.length
+                    ? ' avec leurs visuels.'
+                    : ` — ${usable}/${projects.length} visuel${usable > 1 ? 's' : ''} exploitable${usable > 1 ? 's' : ''}. Les autres reçoivent une tuile de marque : déposez les images dans l’admin pour les voir apparaître.`));
+        }
+
+        info.textContent = parts.join(' ');
         info.dataset.kind = mime ? 'ok' : 'warn';
     }
 
-    SCENES.forEach((scene) => {
+    scenes.forEach((scene) => {
         const card = sceneCard(scene);
         grid.appendChild(card);
         wireScene(scene, card, env);
@@ -504,10 +550,11 @@ async function init() {
             logoWhite: await toImage(state.assets.logoWhite),
         };
 
-        const env = { ...state.images, ag: KIT.agency || {} };
+        const projects = await loadProjects(KIT.projects || []);
+        const env = { ...state.images, ag: KIT.agency || {}, projects };
 
         buildTemplates();
-        buildScenes(env);
+        buildScenes(env, [...SCENES, ...showreelScenes(projects)]);
         await buildLogoPack();
         wireSwatches();
         wireBatch();

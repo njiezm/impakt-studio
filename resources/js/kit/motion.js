@@ -69,6 +69,28 @@ function measure(ctx, s, o) {
     return w;
 }
 
+/** Texte dont le corps se réduit pour tenir dans `maxWidth` (titres de projets). */
+function txtFit(ctx, s, o) {
+    const raw = o.up ? String(s).toLocaleUpperCase('fr') : String(s);
+    let fs = o.fs;
+    let guard = 120;
+    while (fs > 6 && guard-- > 0 && measure(ctx, raw, { ...o, fs }) > o.maxWidth) fs *= 0.97;
+    txt(ctx, s, { ...o, fs });
+}
+
+/** Dessine une image en « cover » dans un cadre arrondi (recadrage centré). */
+function drawCover(ctx, img, x, y, w, h, radius = 0) {
+    ctx.save();
+    ctx.beginPath();
+    if (radius && ctx.roundRect) ctx.roundRect(x, y, w, h, radius);
+    else ctx.rect(x, y, w, h);
+    ctx.clip();
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    ctx.restore();
+}
+
 function rrect(ctx, x, y, w, h, r, fill) {
     ctx.save();
     ctx.beginPath();
@@ -901,6 +923,235 @@ SCENES.push(
         },
     },
 );
+
+/* =====================================================================
+ | Showreel des réalisations — versions fond noir et fond blanc
+ |---------------------------------------------------------------------
+ | Séquence longue, construite à partir des projets publiés du site. La durée
+ | s'adapte au nombre de réalisations. Les projets sans visuel déposé reçoivent
+ | une tuile de marque : on ne dessine jamais d'image d'un domaine tiers, qui
+ | « contaminerait » le canvas et rendrait tout export impossible.
+ ===================================================================== */
+
+const REEL_INTRO = 2.4;
+const REEL_PER_ITEM = 2.1;
+const REEL_OUTRO = 3.4;
+
+const REEL_PALETTES = {
+    sombre: {
+        bg: C.black, ink: C.white, sub: C.light, panel: C.grey,
+        veil: 'rgba(255,255,255,.16)', logo: 'logoWhite', label: 'fond noir',
+    },
+    clair: {
+        bg: C.white, ink: C.black, sub: C.black, panel: '#F2F2F2',
+        veil: 'rgba(0,0,0,.12)', logo: 'logo', label: 'fond blanc',
+    },
+};
+
+/** Tuile de repli pour un projet sans visuel : composition 100 % de marque. */
+function placeholderTile(ctx, x, y, w, h, index, item, pal) {
+    const alt = index % 2 === 1;
+    const base = alt ? C.black : C.yellow;
+    const over = alt ? C.yellow : C.black;
+
+    ctx.save();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, 24);
+    else ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    ctx.fillStyle = base;
+    ctx.fillRect(x, y, w, h);
+    disc(ctx, x + w, y, h * 0.52, over, 0.16);
+    disc(ctx, x, y + h, h * 0.34, over, 0.12);
+    ctx.fillStyle = over;
+    ctx.fillRect(x, y + h * 0.55, w, 6);
+
+    txtFit(ctx, item.category || 'PROJET', {
+        x: x + 48, y: y + h * 0.48, fs: h * 0.14, w: 700,
+        fill: alt ? C.white : C.black, up: true, ls: 2, maxWidth: w - 96,
+    });
+    txt(ctx, 'VISUEL À VENIR', {
+        x: x + 48, y: y + h * 0.7, fs: h * 0.048, ff: 'Inter', w: 600,
+        fill: over, up: true, ls: 5, alpha: 0.85,
+    });
+    ctx.restore();
+}
+
+/**
+ * Fabrique les deux showreels à partir des réalisations publiées.
+ * @param {Array<{title,category,year,client,img}>} projects
+ */
+export function showreelScenes(projects = []) {
+    const items = projects.slice(0, 8);
+    if (!items.length) return [];
+
+    const duration = +(REEL_INTRO + items.length * REEL_PER_ITEM + REEL_OUTRO).toFixed(1);
+
+    const make = (tone) => ({
+        id: `showreel-realisations${tone === 'clair' ? '-clair' : ''}`,
+        name: `Showreel réalisations — ${REEL_PALETTES[tone].label}`,
+        w: 1920, h: 1080, duration, fps: 30,
+        poster: +(REEL_INTRO + REEL_PER_ITEM * 0.55).toFixed(2),
+        ratio: '16:9', tone,
+        usage: `Présentation du portfolio (${items.length} réalisations) : site, YouTube, écran de salon, rendez-vous client.`,
+
+        draw(ctx, t, e) {
+            const W = this.w, H = this.h;
+            const pal = REEL_PALETTES[tone];
+            const logo = e[pal.logo];
+
+            ctx.fillStyle = pal.bg;
+            ctx.fillRect(0, 0, W, H);
+            disc(ctx, 1900, 40, 200, tone === 'clair' ? C.yellow : C.grey, tone === 'clair' ? 0.18 : 0.7);
+
+            /* ---------------------------------------------------- intro */
+            if (t < REEL_INTRO) {
+                const wipe = easeOutExpo(at(t, 0.05, 0.7));
+                ctx.fillStyle = C.yellow;
+                ctx.fillRect(0, 430, W * wipe, 240);
+
+                const pLogo = at(t, 0.45, 0.5);
+                if (pLogo > 0) {
+                    const s = lerp(1.5, 1, easeOutBack(pLogo));
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, pLogo * 3);
+                    ctx.translate(W / 2, 550);
+                    ctx.scale(s, s);
+                    fitImage(ctx, e.logo, -300, -130, 600, 260);
+                    ctx.restore();
+                }
+                rings(ctx, W / 2, 550, at(t, 0.85, 0.8), C.black, 520, 12);
+
+                const pTitle = at(t, 1.25, 0.6);
+                if (pTitle > 0) {
+                    txt(ctx, 'NOS RÉALISATIONS', {
+                        x: W / 2, y: 800 - (1 - easeOut(pTitle)) * 24, fs: 62, w: 700,
+                        fill: pal.ink, align: 'center', ls: lerp(24, 8, easeOut(pTitle)),
+                        up: true, alpha: pTitle,
+                    });
+                }
+                return;
+            }
+
+            /* --------------------------------------------- bandeau fixe */
+            fitImage(ctx, logo, 90, 66, 210, 92);
+            txt(ctx, 'RÉALISATIONS', {
+                x: W - 90, y: 128, fs: 26, ff: 'Inter', w: 600,
+                fill: pal.sub, align: 'right', ls: 5, up: true, alpha: tone === 'clair' ? 0.6 : 0.75,
+            });
+
+            const reelEnd = REEL_INTRO + items.length * REEL_PER_ITEM;
+
+            /* ------------------------------------------------ outro CTA */
+            if (t >= reelEnd) {
+                const p = at(t, reelEnd, 0.7);
+                const slide = (1 - easeOutExpo(p)) * 80;
+
+                markerCv(ctx, 'PARLONS DE', {
+                    x: 150, y: 470 + slide, fs: 118, w: 700, ls: -2, up: true,
+                    reveal: easeInOut(at(t, reelEnd + 0.15, 0.5)), alpha: p,
+                });
+                txt(ctx, 'VOTRE PROJET.', {
+                    x: 150, y: 610 + slide, fs: 118, w: 700, fill: pal.ink,
+                    ls: -2, up: true, alpha: p,
+                });
+
+                const pInfo = at(t, reelEnd + 0.9, 0.6);
+                if (pInfo > 0) {
+                    ctx.fillStyle = C.yellow;
+                    ctx.fillRect(150, 680, 160 * easeOutExpo(pInfo), 6);
+                    txt(ctx, e.ag.phone, {
+                        x: 150, y: 790, fs: 56, w: 700, fill: pal.ink, alpha: pInfo,
+                    });
+                    txt(ctx, `${e.ag.email}   ·   ${e.ag.site}`, {
+                        x: 150, y: 856, fs: 30, ff: 'Inter', w: 400,
+                        fill: pal.sub, alpha: pInfo * (tone === 'clair' ? 0.75 : 0.9),
+                    });
+                }
+                return;
+            }
+
+            /* -------------------------------------------- fiche projet */
+            const local = t - REEL_INTRO;
+            const index = Math.min(items.length - 1, Math.floor(local / REEL_PER_ITEM));
+            const item = items[index];
+            const p = (local - index * REEL_PER_ITEM) / REEL_PER_ITEM;
+
+            const entry = easeOutExpo(clamp01(p / 0.3));
+            const exit = clamp01((p - 0.84) / 0.16);
+            const alpha = Math.min(entry, 1 - exit);
+            const dx = (1 - entry) * 220 - exit * 120;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(dx, 0);
+
+            // Média : visuel déposé, sinon tuile de marque
+            const mx = 110, my = 250, mw = 940, mh = 620;
+            if (item.img) {
+                drawCover(ctx, item.img, mx, my, mw, mh, 24);
+            } else {
+                placeholderTile(ctx, mx, my, mw, mh, index, item, pal);
+            }
+
+            // Colonne de droite
+            const cx = 1130;
+            txt(ctx, String(index + 1).padStart(2, '0'), {
+                x: cx, y: 350, fs: 150, w: 700, fill: C.yellow, ls: -4,
+            });
+            txt(ctx, `/ ${String(items.length).padStart(2, '0')}`, {
+                x: cx + 190, y: 350, fs: 54, w: 700, fill: pal.sub,
+                alpha: tone === 'clair' ? 0.45 : 0.6,
+            });
+
+            txtFit(ctx, item.title, {
+                x: cx, y: 500, fs: 76, w: 700, fill: pal.ink, up: true, ls: -1.5, maxWidth: 680,
+            });
+
+            ctx.fillStyle = C.yellow;
+            ctx.fillRect(cx, 550, 110 * entry, 6);
+
+            txt(ctx, item.category || '', {
+                x: cx, y: 640, fs: 34, ff: 'Inter', w: 600, fill: C.yellow, up: true, ls: 3,
+            });
+            const meta = [item.client, item.year].filter(Boolean).join('  ·  ');
+            if (meta) {
+                txtFit(ctx, meta, {
+                    x: cx, y: 700, fs: 30, ff: 'Inter', w: 400, fill: pal.sub,
+                    maxWidth: 680, alpha: tone === 'clair' ? 0.7 : 0.85,
+                });
+            }
+
+            // Prestations du projet : elles arrivent une à une, en léger décalage
+            (item.services || []).forEach((sv, i) => {
+                const q = clamp01((p - 0.2 - i * 0.09) / 0.25);
+                if (q <= 0) return;
+                const y = 780 + i * 52;
+                disc(ctx, cx + 8, y - 10, 7, C.yellow, q);
+                txtFit(ctx, sv, {
+                    x: cx + 34, y, fs: 27, ff: 'Inter', w: 600, fill: pal.ink,
+                    maxWidth: 640, alpha: q * (tone === 'clair' ? 0.85 : 0.95),
+                });
+            });
+            ctx.restore();
+
+            /* ------------------------------------ barre de progression */
+            ctx.fillStyle = pal.veil;
+            ctx.fillRect(150, H - 90, W - 300, 4);
+            ctx.fillStyle = C.yellow;
+            ctx.fillRect(150, H - 90, (W - 300) * clamp01(local / (items.length * REEL_PER_ITEM)), 4);
+
+            // Repères de chapitre
+            items.forEach((_, i) => {
+                const x = 150 + ((W - 300) / items.length) * i;
+                disc(ctx, x, H - 88, i === index ? 9 : 5, i <= index ? C.yellow : pal.veil);
+            });
+        },
+    });
+
+    return [make('sombre'), make('clair')];
+}
 
 export const sceneById = (id) => SCENES.find((s) => s.id === id);
 

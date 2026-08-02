@@ -27,6 +27,7 @@
             'logo'      => asset($brand['logo']['file']),
             'fontsBase' => asset('fonts/kit') . '/',
         ],
+        'projects' => $projects,
     ];
 @endphp
 

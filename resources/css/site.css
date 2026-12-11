@@ -1,9 +1,8 @@
 /* Assets du site public — tout en local (RGPD, perf) */
 
-/* Bootstrap + icônes + animations */
+/* Bootstrap + icônes */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
-@import 'aos/dist/aos.css';
 
 /* Polices (hébergées en local via @fontsource) */
 @import '@fontsource/caveat/600.css';
@@ -16,3 +15,6 @@
 @import '@fontsource/space-grotesk/400.css';
 @import '@fontsource/space-grotesk/700.css';
 @import '@fontsource/special-elite/400.css';
+
+/* Styles communs du site (anciennement en ligne dans layouts/app.blade.php) */
+@import './layout.css';

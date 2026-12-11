@@ -14,127 +14,40 @@
     <div class="container position-relative">
         <div class="text-center mb-5">
             <p class="font-hand text-yellow fs-2 reveal">Ce que nous faisons</p>
-            <h2 class="display-4 text-white mb-4 reveal">Nos <span class="text-yellow">Expertises</span></h2>
+            <h1 class="display-4 text-white mb-4 reveal">Nos <span class="text-yellow">Expertises</span></h1>
             <p class="text-white-50 fs-5 reveal">Des solutions créatives sur mesure pour propulser votre marque</p>
         </div>
 
+        {{-- Cartes générées depuis config/prestations.php --}}
         <div class="row g-4 g-lg-5">
-            <!-- Service 1 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal">
-                    <div class="service-icon-bg">
-                        <span class="service-number">01</span>
-                        <i class="bi bi-palette-fill"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Branding & Identité</h4>
-                        <p class="text-white-50">Création d'une identité visuelle forte et mémorable qui vous distingue de la concurrence.</p>
-                        <a href="#" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Service 2 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal" data-aos-delay="100">
-                    <div class="service-icon-bg">
-                        <span class="service-number">02</span>
-                        <i class="bi bi-camera-reels-fill"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Production Vidéo</h4>
-                        <p class="text-white-50">Vidéos publicitaires, captation video, reel instagram, stories, tiktok, youtube short, montage video/sous-titrage, contenu social... Des productions qui captivent et convertissent.</p>
-                        <a href="#" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Service 3 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal" data-aos-delay="200">
-                    <div class="service-icon-bg">
-                        <span class="service-number">03</span>
-                        <i class="bi bi-bullseye"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Stratégie Digitale</h4>
-                        <p class="text-white-50">Planification stratégique pour maximiser votre impact en ligne et atteindre vos objectifs.</p>
-                                    
-
-                        <a href="#" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Service 4 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal" data-aos-delay="300">
-                    <div class="service-icon-bg">
-                        <span class="service-number">04</span>
-                        <i class="bi bi-globe2"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Web Design</h4>
-                        <p class="text-white-50">Sites web modernes, responsifs et optimisés pour une expérience utilisateur exceptionnelle.</p>
-                        <p class="font-hand text-yellow fs-3 mb-3">
-                            by  
-                            <a href="https://njiezm.fr" target="_blank" style="text-decoration: none; font-family: 'Special Elite', cursive;">
-                                <span style="color: #007bff;">NJIEZM</span><span style="color: #ffc107;">.FR</span>
+            @foreach($prestations as $slug => $prestation)
+                @php($isExternal = !empty($prestation['external_url']))
+                <div class="col-lg-4 col-md-6">
+                    <div class="service-card reveal {{ $loop->index ? 'reveal-d'.min($loop->index, 5) : '' }}">
+                        <div class="service-icon-bg">
+                            <span class="service-number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <i class="bi {{ $prestation['icon'] }}" aria-hidden="true"></i>
+                        </div>
+                        <div class="service-content">
+                            <h2 class="h4 text-white">{{ $prestation['title'] }}</h2>
+                            <p class="text-white-50">{{ $prestation['short'] }}</p>
+                            @if(!empty($prestation['partner']))
+                                <p class="font-hand text-yellow fs-3 mb-3">
+                                    by
+                                    <a href="{{ $prestation['external_url'] }}" target="_blank" rel="noopener" style="text-decoration: none; font-family: 'Special Elite', cursive;">
+                                        <span style="color: #007bff;">NJIEZM</span><span style="color: #ffc107;">.FR</span>
+                                    </a>
+                                </p>
+                            @endif
+                            <a href="{{ \App\Support\Agency::prestationUrl($slug, $prestation) }}" class="service-link hover-target"
+                               @if($isExternal) target="_blank" rel="noopener" @endif>
+                                <span>Explorer<span class="visually-hidden"> : {{ $prestation['title'] }}</span></span>
+                                <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
                             </a>
-                            </p>   
-                            <br>                
-                        <a href="https://njiezm.fr" target="_blank" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Service 5 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal" data-aos-delay="400">
-                    <div class="service-icon-bg">
-                        <span class="service-number">05</span>
-                        <i class="bi bi-megaphone-fill"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Communication</h4>
-                        <p class="text-white-50">Campagnes publicitaires créatives et stratégies de communication percutantes.</p>
-                        <a href="#" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Service 6 -->
-            <div class="col-lg-4 col-md-6">
-                <div class="service-card reveal" data-aos-delay="500">
-                    <div class="service-icon-bg">
-                        <span class="service-number">06</span>
-                        <i class="bi bi-instagram"></i>
-                    </div>
-                    <div class="service-content">
-                        <h4 class="text-white">Social Media</h4>
-                        <p class="text-white-50">Gestion des réseaux sociaux et création de contenu engageant pour votre communauté.</p>
-                        <a href="#" class="service-link hover-target">
-                            <span>Explorer</span>
-                            <i class="bi bi-arrow-right-short"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
 
         <!-- CTA Section -->
@@ -243,7 +156,7 @@
     border: 1px solid rgba(255, 207, 28, 0.2);
 }
 
-.service-content h4 {
+.service-content h2 {
     font-family: var(--f-heading);
     font-weight: 700;
     font-size: 1.4rem;
@@ -251,7 +164,7 @@
     transition: color 0.3s ease;
 }
 
-.service-card:hover .service-content h4 {
+.service-card:hover .service-content h2 {
     color: var(--c-yellow);
 }
 
@@ -312,12 +225,6 @@
     bottom: -150px;
     left: -50px;
     animation: float 15s infinite ease-in-out reverse;
-}
-
-@keyframes float {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    33% { transform: translate(30px, -30px) rotate(120deg); }
-    66% { transform: translate(-20px, 20px) rotate(240deg); }
 }
 
 /* Responsive */

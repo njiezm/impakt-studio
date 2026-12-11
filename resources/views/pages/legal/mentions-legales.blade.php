@@ -62,7 +62,7 @@
             être tenue responsable des erreurs, omissions ou d'une indisponibilité temporaire du service.
         </p>
 
-        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ now()->format('d/m/Y') }}.</small></p>
+        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ \App\Support\Agency::legalUpdatedAt() }}.</small></p>
     </div>
 </section>
 @endsection

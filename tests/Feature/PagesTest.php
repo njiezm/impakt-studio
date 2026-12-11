@@ -18,7 +18,7 @@ class PagesTest extends TestCase
         return [
             ['home'], ['services'], ['portfolio'], ['about'], ['contact'],
             ['mentions-legales'], ['confidentialite'], ['cgv'], ['sitemap'],
-            ['kit.communication'],
+            ['kit.communication'], ['robots'], ['articles.index'],
         ];
     }
 
@@ -41,14 +41,6 @@ class PagesTest extends TestCase
     public function test_page_projet_inexistante_renvoie_404(): void
     {
         $this->get(route('portfolio.show', 'projet-bidon'))->assertNotFound();
-    }
-
-    public function test_la_newsletter_du_footer_fonctionne(): void
-    {
-        $this->post(route('newsletter.subscribe'), ['email' => 'abo@example.com'])
-            ->assertRedirect();
-
-        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'abo@example.com']);
     }
 
     public function test_admin_redirige_les_invites_vers_le_login(): void

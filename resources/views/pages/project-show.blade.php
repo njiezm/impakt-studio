@@ -1,7 +1,47 @@
 @extends('layouts.app')
 
 @section('title', $project['title'] . ' — Réalisations IMPAKT STUDIO')
-@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($project['description']), 155))
+@php
+    // Description de repli si le projet n'a pas de description
+    $projectDescription = trim(strip_tags((string) ($project->description ?: $project->excerpt)));
+    if ($projectDescription === '') {
+        $projectDescription = $project->title.' : réalisation '.\Illuminate\Support\Str::lower($project->category_label).' par '.config('agency.name').', agence de communication en Martinique.';
+    }
+@endphp
+@section('meta_description', \Illuminate\Support\Str::limit($projectDescription, 155))
+@section('og_type', 'article')
+@if($project->has_image)
+    @section('og_image', $project->image)
+@endif
+
+@push('jsonld')
+{{-- Données structurées : réalisation (CreativeWork) et fil d'Ariane --}}
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'CreativeWork',
+    'name' => $project->title,
+    'description' => $projectDescription,
+    'url' => route('portfolio.show', $project->slug),
+    'image' => $project->has_image ? $project->image : null,
+    'genre' => $project->category_label,
+    'dateCreated' => $project->year ?: null,
+    'keywords' => !empty($project->services) ? implode(', ', $project->services) : null,
+    'creator' => ['@type' => 'Organization', 'name' => config('agency.name'), 'url' => url('/')],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Réalisations', 'item' => route('portfolio')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $project->title, 'item' => route('portfolio.show', $project->slug)],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+</script>
+@endpush
 
 @section('content')
 <section class="project-detail py-5">
@@ -17,29 +57,35 @@
 
         <div class="row g-5 align-items-start">
             <div class="col-lg-7 reveal">
-                <img src="{{ $project['image'] }}" alt="{{ $project['title'] }}" class="w-100 rounded-4 shadow-lg">
+                <img src="{{ $project->image }}" alt="{{ $project->has_image ? $project->title : '' }}" class="w-100 rounded-4 shadow-lg">
             </div>
             <div class="col-lg-5 reveal">
-                <span class="badge bg-warning text-dark mb-3 text-uppercase">{{ $project['category_label'] }}</span>
-                <h1 class="display-5 text-white mb-3">{{ $project['title'] }}</h1>
-                <p class="text-white-50 fs-5">{{ $project['description'] }}</p>
+                <span class="badge bg-warning text-dark mb-3 text-uppercase">{{ $project->category_label }}</span>
+                <h1 class="display-5 text-white mb-3">{{ $project->title }}</h1>
+                @if($project->description)
+                    <p class="text-white-50 fs-5">{{ $project->description }}</p>
+                @endif
 
                 <div class="project-meta mt-4">
+                    @if($project->client)
                     <div class="d-flex justify-content-between border-bottom border-secondary py-2">
                         <span class="text-yellow fw-bold">Client</span>
-                        <span class="text-white">{{ $project['client'] }}</span>
+                        <span class="text-white">{{ $project->client }}</span>
                     </div>
+                    @endif
                     <div class="d-flex justify-content-between border-bottom border-secondary py-2">
                         <span class="text-yellow fw-bold">Catégorie</span>
-                        <span class="text-white">{{ $project['category_label'] }}</span>
+                        <span class="text-white">{{ $project->category_label }}</span>
                     </div>
+                    @if($project->year)
                     <div class="d-flex justify-content-between border-bottom border-secondary py-2">
                         <span class="text-yellow fw-bold">Année</span>
-                        <span class="text-white">{{ $project['date'] }}</span>
+                        <span class="text-white">{{ $project->year }}</span>
                     </div>
+                    @endif
                 </div>
 
-                <a href="{{ route('contact') }}" class="btn-impakt hover-target mt-4 d-inline-block" style="text-decoration:none;">Un projet similaire ? Parlons-en</a>
+                <a href="{{ route('contact', ['type' => array_key_exists($project->category, \App\Models\Contact::PROJECT_TYPES) ? $project->category : 'other']) }}" class="btn-impakt hover-target mt-4 d-inline-block" style="text-decoration:none;">Un projet similaire ? Parlons-en</a>
             </div>
         </div>
 
@@ -86,7 +132,7 @@
             @foreach($related as $rel)
                 <div class="col-md-4 mb-4 reveal">
                     <a href="{{ route('portfolio.show', $rel['slug']) }}" class="related-card d-block">
-                        <img src="{{ $rel['image'] }}" alt="{{ $rel['title'] }}" loading="lazy">
+                        <img src="{{ $rel->image }}" alt="{{ $rel->has_image ? $rel->title : '' }}" loading="lazy">
                         <div class="p-3">
                             <h3 class="h5 text-white mb-0">{{ $rel['title'] }}</h3>
                             <small class="text-white-50">{{ $rel['excerpt'] }}</small>

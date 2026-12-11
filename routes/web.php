@@ -1,24 +1,32 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\ContactController as AdminContactController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\NewsletterController as AdminNewsletterController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\KitController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\PageController;
-use App\Models\Project;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 // Pages publiques
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/services', [PageController::class, 'services'])->name('services');
+Route::get('/services/{slug}', [PageController::class, 'serviceShow'])->name('services.show');
 Route::get('/portfolio', [PageController::class, 'portfolio'])->name('portfolio');
 Route::get('/portfolio/{slug}', [PageController::class, 'projectShow'])->name('portfolio.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+
+// Actualités
+Route::get('/actualites', [ArticleController::class, 'index'])->name('articles.index');
+Route::get('/actualites/{slug}', [ArticleController::class, 'show'])->name('articles.show');
 
 // Kit de communication (charte graphique + supports téléchargeables)
 Route::get('/kit/communication', [KitController::class, 'communication'])->name('kit.communication');
@@ -28,10 +36,13 @@ Route::post('/contact', [PageController::class, 'submitContact'])
     ->middleware('throttle:5,1')
     ->name('contact.submit');
 
-// Newsletter
+// Newsletter (double opt-in : inscription active après clic sur le lien reçu par e-mail)
 Route::post('/newsletter', [NewsletterController::class, 'subscribe'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:newsletter')
     ->name('newsletter.subscribe');
+Route::get('/newsletter/confirmation/{subscriber}', [NewsletterController::class, 'confirm'])
+    ->middleware('signed')
+    ->name('newsletter.confirm');
 Route::get('/newsletter/desinscription/{subscriber}', [NewsletterController::class, 'unsubscribe'])
     ->middleware('signed')
     ->name('newsletter.unsubscribe');
@@ -41,27 +52,9 @@ Route::get('/mentions-legales', [PageController::class, 'mentionsLegales'])->nam
 Route::get('/politique-confidentialite', [PageController::class, 'confidentialite'])->name('confidentialite');
 Route::get('/conditions-generales-vente', [PageController::class, 'cgv'])->name('cgv');
 
-// Sitemap XML
-Route::get('/sitemap.xml', function () {
-    $urls = collect([
-        ['loc' => route('home'), 'priority' => '1.0'],
-        ['loc' => route('services'), 'priority' => '0.9'],
-        ['loc' => route('portfolio'), 'priority' => '0.9'],
-        ['loc' => route('about'), 'priority' => '0.7'],
-        ['loc' => route('contact'), 'priority' => '0.8'],
-        ['loc' => route('mentions-legales'), 'priority' => '0.2'],
-        ['loc' => route('confidentialite'), 'priority' => '0.2'],
-        ['loc' => route('cgv'), 'priority' => '0.2'],
-    ]);
-
-    Project::published()->pluck('slug')->each(function ($slug) use ($urls) {
-        $urls->push(['loc' => route('portfolio.show', $slug), 'priority' => '0.6']);
-    });
-
-    return response()
-        ->view('sitemap', ['urls' => $urls])
-        ->header('Content-Type', 'application/xml');
-})->name('sitemap');
+// SEO : sitemap XML et robots.txt (générés pour connaître l'adresse du site)
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 // Authentification back-office
 Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
@@ -87,6 +80,12 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/clients', [AdminClientController::class, 'index'])->name('clients.index');
     Route::post('/clients', [AdminClientController::class, 'store'])->name('clients.store');
     Route::delete('/clients/{client}', [AdminClientController::class, 'destroy'])->name('clients.destroy');
+
+    // Témoignages
+    Route::resource('testimonials', AdminTestimonialController::class)->except('show');
+
+    // Actualités
+    Route::resource('articles', AdminArticleController::class)->except('show');
 
     // Messages de contact
     Route::get('/contacts', [AdminContactController::class, 'index'])->name('contacts.index');

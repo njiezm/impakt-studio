@@ -27,6 +27,12 @@
         <dt class="col-sm-3 text-secondary">Service</dt>
         <dd class="col-sm-9">{{ $contact->project_type_label }}</dd>
 
+        <dt class="col-sm-3 text-secondary">Budget</dt>
+        <dd class="col-sm-9">{{ $contact->budget_label ?: '—' }}</dd>
+
+        <dt class="col-sm-3 text-secondary">Délai souhaité</dt>
+        <dd class="col-sm-9">{{ $contact->deadline_label ?: '—' }}</dd>
+
         <dt class="col-sm-3 text-secondary">Newsletter</dt>
         <dd class="col-sm-9">{{ $contact->newsletter ? 'Oui' : 'Non' }}</dd>
 

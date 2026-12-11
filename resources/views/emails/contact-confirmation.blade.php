@@ -9,6 +9,12 @@ Nous avons bien reçu votre message et nous vous répondrons dans les plus brefs
 @if($contact->company)
 - **Entreprise :** {{ $contact->company }}
 @endif
+@if($contact->budget_label)
+- **Budget :** {{ $contact->budget_label }}
+@endif
+@if($contact->deadline_label)
+- **Délai souhaité :** {{ $contact->deadline_label }}
+@endif
 
 @component('mail::panel')
 {{ $contact->message }}

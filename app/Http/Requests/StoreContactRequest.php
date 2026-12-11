@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Contact;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreContactRequest extends FormRequest
 {
@@ -18,7 +20,9 @@ class StoreContactRequest extends FormRequest
             'email'        => ['required', 'email:rfc', 'max:255'],
             'phone'        => ['nullable', 'string', 'max:20'],
             'company'      => ['nullable', 'string', 'max:255'],
-            'project_type' => ['required', 'string', 'in:branding,video,web,strategy,other'],
+            'project_type' => ['required', 'string', Rule::in(array_keys(Contact::PROJECT_TYPES))],
+            'budget'       => ['nullable', 'string', Rule::in(array_keys(Contact::BUDGETS))],
+            'deadline'     => ['nullable', 'string', Rule::in(array_keys(Contact::DEADLINES))],
             'message'      => ['required', 'string', 'min:10', 'max:5000'],
             'newsletter'   => ['nullable', 'boolean'],
             'consent'      => ['accepted'], // case RGPD obligatoire
@@ -43,6 +47,8 @@ class StoreContactRequest extends FormRequest
             'phone'        => 'téléphone',
             'company'      => 'entreprise',
             'project_type' => 'service',
+            'budget'       => 'budget',
+            'deadline'     => 'délai',
             'message'      => 'message',
         ];
     }

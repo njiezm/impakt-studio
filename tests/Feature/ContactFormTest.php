@@ -41,6 +41,7 @@ class ContactFormTest extends TestCase
             'project_type' => 'web',
         ]);
 
+        // Les e-mails partent en file d'attente (queue)
         Mail::assertSent(ContactFormMail::class);
         Mail::assertSent(ContactConfirmationMail::class);
     }
@@ -61,13 +62,62 @@ class ContactFormTest extends TestCase
         $this->assertDatabaseCount('contacts', 0);
     }
 
-    public function test_la_case_newsletter_inscrit_l_abonne(): void
+    public function test_la_case_newsletter_demande_une_confirmation(): void
     {
         Mail::fake();
 
         $this->post(route('contact.submit'), $this->validData(['newsletter' => '1']));
 
-        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'jean@example.com']);
+        // Double opt-in : enregistré mais pas encore confirmé
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'jean@example.com', 'confirmed_at' => null]);
+        Mail::assertSent(\App\Mail\NewsletterConfirmMail::class);
+    }
+
+    public function test_budget_et_delai_facultatifs_sont_enregistres(): void
+    {
+        Mail::fake();
+
+        $this->post(route('contact.submit'), $this->validData([
+            'project_type' => 'social',
+            'budget'       => '1000-3000',
+            'deadline'     => '1-3-mois',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('contacts', [
+            'email'        => 'jean@example.com',
+            'project_type' => 'social',
+            'budget'       => '1000-3000',
+            'deadline'     => '1-3-mois',
+        ]);
+    }
+
+    public function test_budget_invalide_rejete(): void
+    {
+        $this->post(route('contact.submit'), $this->validData(['budget' => 'un-million']))
+            ->assertSessionHasErrors('budget');
+
+        $this->assertDatabaseCount('contacts', 0);
+    }
+
+    public function test_tous_les_types_de_prestation_sont_acceptes(): void
+    {
+        Mail::fake();
+        // Plus de 5 envois : on neutralise la limite anti-spam pour ce test
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+
+        foreach (array_keys(Contact::PROJECT_TYPES) as $type) {
+            $this->post(route('contact.submit'), $this->validData(['project_type' => $type]))
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->assertDatabaseCount('contacts', count(Contact::PROJECT_TYPES));
+    }
+
+    public function test_le_type_est_preselectionne_depuis_le_lien(): void
+    {
+        $this->get(route('contact', ['type' => 'video']))
+            ->assertOk()
+            ->assertSee('<option value="video" selected>', false);
     }
 
     public function test_type_de_projet_invalide_rejete(): void

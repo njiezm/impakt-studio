@@ -10,13 +10,14 @@ class Project extends Model
 {
     protected $fillable = [
         'title', 'slug', 'category', 'excerpt', 'client', 'year',
-        'image_path', 'gallery', 'description', 'services', 'result', 'is_published', 'sort_order',
+        'image_path', 'gallery', 'description', 'services', 'result', 'is_published', 'featured', 'sort_order',
     ];
 
     protected $casts = [
         'services'     => 'array',
         'gallery'      => 'array',
         'is_published' => 'boolean',
+        'featured'     => 'boolean',
     ];
 
     /** Catégories disponibles (clé => libellé). */
@@ -29,6 +30,9 @@ class Project extends Model
         'motion'   => 'Motion Design',
         'print'    => 'Print',
     ];
+
+    /** Visuel neutre affiché tant qu'aucune image n'est déposée. */
+    public const PLACEHOLDER_IMAGE = 'images/placeholder-projet.svg';
 
     protected static function booted(): void
     {
@@ -62,15 +66,26 @@ class Project extends Model
         return self::CATEGORIES[$this->category] ?? ucfirst((string) $this->category);
     }
 
-    /** URL de l'image : fichier uploadé, sinon placeholder. */
+    /** Réalisations mises en avant sur la page d'accueil. */
+    public function scopeFeatured($query)
+    {
+        return $query->where('featured', true);
+    }
+
+    /** Vrai si un visuel a réellement été déposé pour ce projet. */
+    public function getHasImageAttribute(): bool
+    {
+        return $this->image_path && Storage::disk('public')->exists($this->image_path);
+    }
+
+    /** URL de l'image : fichier uploadé, sinon visuel neutre local (aucun service externe). */
     public function getImageAttribute(): string
     {
-        if ($this->image_path && Storage::disk('public')->exists($this->image_path)) {
+        if ($this->has_image) {
             return Storage::disk('public')->url($this->image_path);
         }
 
-        // Placeholder tant qu'aucun visuel n'est déposé
-        return 'https://picsum.photos/seed/'.urlencode($this->slug ?: 'impakt').'/800/600.jpg';
+        return asset(self::PLACEHOLDER_IMAGE);
     }
 
     /** Alias pour compatibilité avec les vues (année du projet). */

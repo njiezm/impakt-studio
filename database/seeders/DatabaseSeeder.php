@@ -11,9 +11,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            AdminSeeder::class,
-            ProjectSeeder::class,
-        ]);
+        // Comptes admin : identifiants lus depuis le .env
+        $this->call(AdminSeeder::class);
+
+        // Projets de démonstration (fictifs) : uniquement en local, jamais en production
+        if (app()->environment('local')) {
+            $this->call(ProjectSeeder::class);
+        }
     }
 }

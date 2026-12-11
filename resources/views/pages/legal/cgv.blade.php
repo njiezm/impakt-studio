@@ -9,11 +9,6 @@
 <section class="legal-page py-5">
     <div class="container" style="max-width: 860px;">
 
-        <div class="alert alert-warning">
-            <strong>Note :</strong> ce modèle de CGV doit être relu et validé par un professionnel du droit avant mise en ligne
-            définitive, afin de l'adapter précisément à votre activité et à vos modalités commerciales.
-        </div>
-
         <h2 class="text-yellow h4 mt-4">Article 1 — Objet et champ d'application</h2>
         <p>
             Les présentes Conditions Générales de Vente (CGV) régissent les relations contractuelles entre
@@ -81,7 +76,7 @@
             est attribuée aux tribunaux compétents du ressort du siège du Prestataire.
         </p>
 
-        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ now()->format('d/m/Y') }}.</small></p>
+        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ \App\Support\Agency::legalUpdatedAt() }}.</small></p>
     </div>
 </section>
 @endsection

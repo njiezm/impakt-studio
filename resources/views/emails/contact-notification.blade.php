@@ -8,6 +8,8 @@ Vous avez reçu une nouvelle demande via le formulaire du site.
 **Téléphone :** {{ $contact->phone ?: '—' }}
 **Entreprise :** {{ $contact->company ?: '—' }}
 **Service :** {{ $contact->project_type_label }}
+**Budget :** {{ $contact->budget_label ?: '—' }}
+**Délai souhaité :** {{ $contact->deadline_label ?: '—' }}
 **Newsletter :** {{ $contact->newsletter ? 'Oui' : 'Non' }}
 
 @component('mail::panel')

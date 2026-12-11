@@ -69,31 +69,31 @@
             <div class="process-step reveal">
                 <div class="process-number">01</div>
                 <div class="process-content">
-                    <h4 class="text-white">Découverte</h4>
+                    <h3 class="h4 text-white">Découverte</h3>
                     <p class="text-white-50">Nous écoutons vos besoins, analysons votre marché et définissons ensemble les objectifs de votre projet.</p>
                 </div>
                 <div class="process-icon"><i class="bi bi-search"></i></div>
             </div>
-            <div class="process-step reveal" data-aos-delay="100">
+            <div class="process-step reveal reveal-d1">
                 <div class="process-number">02</div>
                 <div class="process-content">
-                    <h4 class="text-white">Stratégie</h4>
+                    <h3 class="h4 text-white">Stratégie</h3>
                     <p class="text-white-50">Nous élaborons une stratégie créative sur mesure, alignée avec vos objectifs commerciaux et votre marque.</p>
                 </div>
                 <div class="process-icon"><i class="bi bi-lightbulb"></i></div>
             </div>
-            <div class="process-step reveal" data-aos-delay="200">
+            <div class="process-step reveal reveal-d2">
                 <div class="process-number">03</div>
                 <div class="process-content">
-                    <h4 class="text-white">Création</h4>
+                    <h3 class="h4 text-white">Création</h3>
                     <p class="text-white-50">Notre équipe créative donne vie à votre projet avec passion et expertise, en suivant les meilleures pratiques.</p>
                 </div>
                 <div class="process-icon"><i class="bi bi-palette"></i></div>
             </div>
-            <div class="process-step reveal" data-aos-delay="300">
+            <div class="process-step reveal reveal-d3">
                 <div class="process-number">04</div>
                 <div class="process-content">
-                    <h4 class="text-white">Lancement</h4>
+                    <h3 class="h4 text-white">Lancement</h3>
                     <p class="text-white-50">Nous déployons votre projet et assurons une transition fluide vers sa nouvelle vie numérique.</p>
                 </div>
                 <div class="process-icon"><i class="bi bi-rocket"></i></div>
@@ -333,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
     transform: scale(1.02);
 }
 
-.process-content h4 { color: var(--c-yellow); margin-bottom: 15px; font-size: 1.5rem; }
+.process-content h3 { color: var(--c-yellow); margin-bottom: 15px; font-size: 1.5rem; }
 
 .process-icon {
     position: absolute;

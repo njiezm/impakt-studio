@@ -108,6 +108,11 @@
                     <input class="form-check-input" type="checkbox" name="is_published" id="is_published" value="1" {{ old('is_published', $project->is_published) ? 'checked' : '' }}>
                     <label class="form-check-label" for="is_published">Publié (visible sur le site)</label>
                 </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" name="featured" id="featured" value="1" {{ old('featured', $project->featured) ? 'checked' : '' }}>
+                    <label class="form-check-label" for="featured">Mis en avant sur l'accueil</label>
+                    <small class="d-block text-muted">Les 3 premiers projets publiés et mis en avant s'affichent sur la page d'accueil.</small>
+                </div>
                 <div class="mb-3">
                     <label class="form-label" for="sort_order">Ordre d'affichage</label>
                     <input type="number" name="sort_order" id="sort_order" class="form-control" value="{{ old('sort_order', $project->sort_order ?? 0) }}" min="0">

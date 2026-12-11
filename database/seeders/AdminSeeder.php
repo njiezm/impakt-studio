@@ -8,19 +8,28 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
+    /**
+     * Comptes du back-office.
+     *
+     * Les identifiants ne sont JAMAIS écrits dans le code (le dépôt est public) :
+     * ils sont lus depuis le .env (ADMIN1_NAME / ADMIN1_EMAIL / ADMIN1_PASSWORD,
+     * ADMIN2_…). Un compte dont l'e-mail ou le mot de passe est vide est ignoré.
+     */
     public function run(): void
     {
-        $admins = [
-            ['name' => "Jie'n ZAMON", 'email' => 'njiezamon10@gmail.com',       'password' => 'OHYnR4LyMJUdAUEL'],
-            ['name' => 'IMPAKT STUDIO', 'email' => 'impakt.studio.mq@gmail.com', 'password' => 'MZrqzJZSok65k2zr'],
-        ];
+        foreach ([1, 2, 3] as $n) {
+            $email = trim((string) env("ADMIN{$n}_EMAIL", ''));
+            $password = (string) env("ADMIN{$n}_PASSWORD", '');
 
-        foreach ($admins as $admin) {
+            if ($email === '' || $password === '') {
+                continue;
+            }
+
             User::updateOrCreate(
-                ['email' => $admin['email']],
+                ['email' => $email],
                 [
-                    'name'     => $admin['name'],
-                    'password' => Hash::make($admin['password']),
+                    'name'     => env("ADMIN{$n}_NAME") ?: $email,
+                    'password' => Hash::make($password),
                 ]
             );
         }

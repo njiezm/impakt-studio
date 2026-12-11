@@ -117,9 +117,11 @@ class ProjectController extends Controller
             'image'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'gallery_files.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'is_published' => ['nullable', 'boolean'],
+            'featured'     => ['nullable', 'boolean'],
             'sort_order'   => ['nullable', 'integer', 'min:0'],
         ]) + [
             'is_published' => $request->boolean('is_published'),
+            'featured'     => $request->boolean('featured'),
             'sort_order'   => (int) $request->input('sort_order', 0),
         ];
     }

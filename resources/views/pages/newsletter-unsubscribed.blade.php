@@ -2,6 +2,7 @@
 
 @section('title', 'Désinscription — ' . config('agency.name'))
 @section('meta_description', 'Vous avez été désinscrit de la newsletter.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <section class="d-flex align-items-center justify-content-center text-center" style="min-height: 70vh;">

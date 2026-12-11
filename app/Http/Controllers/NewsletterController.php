@@ -3,34 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreNewsletterRequest;
-use App\Mail\NewsletterWelcomeMail;
 use App\Models\NewsletterSubscriber;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use App\Services\NewsletterService;
 
 class NewsletterController extends Controller
 {
+    public function __construct(private NewsletterService $newsletter)
+    {
+    }
+
     public function subscribe(StoreNewsletterRequest $request)
     {
-        $subscriber = NewsletterSubscriber::firstOrCreate(
-            ['email' => $request->validated()['email']],
-            ['source' => 'footer']
+        $this->newsletter->request($request->validated()['email'], 'footer');
+
+        // Même message dans tous les cas : on ne révèle pas si l'adresse est déjà inscrite.
+        return back()->with(
+            'newsletter_success',
+            'Merci ! Pour finaliser votre inscription, cliquez sur le lien que nous venons de vous envoyer par e-mail.'
         );
+    }
 
-        // Réactive un abonné qui s'était désinscrit
-        if ($subscriber->unsubscribed_at) {
-            $subscriber->update(['unsubscribed_at' => null]);
-        }
+    public function confirm(NewsletterSubscriber $subscriber)
+    {
+        $this->newsletter->confirm($subscriber);
 
-        if ($subscriber->wasRecentlyCreated) {
-            try {
-                Mail::to($subscriber->email)->send(new NewsletterWelcomeMail($subscriber));
-            } catch (\Throwable $e) {
-                Log::error('Envoi email newsletter échoué : '.$e->getMessage());
-            }
-        }
-
-        return back()->with('newsletter_success', 'Merci ! Votre inscription à la newsletter est confirmée.');
+        return view('pages.newsletter-confirmed', compact('subscriber'));
     }
 
     public function unsubscribe(NewsletterSubscriber $subscriber)

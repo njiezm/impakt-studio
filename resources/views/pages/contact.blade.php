@@ -79,19 +79,45 @@
                                 <div class="form-floating">
                                     <select class="form-control form-control-impakt @error('project_type') is-invalid @enderror"
                                             id="project_type" name="project_type" required>
-                                        <option value="" selected disabled>Sélectionnez un service</option>
+                                        @php($currentType = old('project_type', $preselectedType))
+                                        <option value="" disabled {{ $currentType ? '' : 'selected' }}>Sélectionnez un service</option>
                                         @foreach(\App\Models\Contact::PROJECT_TYPES as $value => $label)
-                                            <option value="{{ $value }}" {{ old('project_type') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                            <option value="{{ $value }}" {{ $currentType === $value ? 'selected' : '' }}>{{ $label }}</option>
                                         @endforeach
                                     </select>
                                     <label for="project_type">Service intéressé</label>
                                     @error('project_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
+                            {{-- Champs facultatifs : budget et délai --}}
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control form-control-impakt @error('budget') is-invalid @enderror" id="budget" name="budget">
+                                        <option value="" {{ old('budget') ? '' : 'selected' }}>Non précisé</option>
+                                        @foreach(\App\Models\Contact::BUDGETS as $value => $label)
+                                            <option value="{{ $value }}" {{ old('budget') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="budget">Budget envisagé (facultatif)</label>
+                                    @error('budget')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control form-control-impakt @error('deadline') is-invalid @enderror" id="deadline" name="deadline">
+                                        <option value="" {{ old('deadline') ? '' : 'selected' }}>Non précisé</option>
+                                        @foreach(\App\Models\Contact::DEADLINES as $value => $label)
+                                            <option value="{{ $value }}" {{ old('deadline') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="deadline">Délai souhaité (facultatif)</label>
+                                    @error('deadline')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
                             <div class="col-12">
                                 <div class="form-floating">
                                     <textarea class="form-control form-control-impakt @error('message') is-invalid @enderror"
-                                              id="message" name="message" rows="5" placeholder="Décrivez votre projet" required>{{ old('message') }}</textarea>
+                                              id="message" name="message" rows="5" placeholder="Décrivez votre projet" required>{{ old('message', $prefilledMessage) }}</textarea>
                                     <label for="message">Décrivez votre projet</label>
                                     @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
@@ -134,14 +160,14 @@
                             <p class="mb-0">{{ config('agency.address.postal_code') }} {{ config('agency.address.city') }}<br>{{ config('agency.address.region') }}</p>
                         </div>
                     </div>
-                    <div class="col-md-4 text-center reveal" data-aos-delay="100">
+                    <div class="col-md-4 text-center reveal reveal-d1">
                         <div class="bg-black p-4 rounded-4 h-100">
                             <i class="bi bi-telephone fs-1 text-yellow mb-3"></i>
                             <h2 class="h4 text-white">Téléphone</h2>
                             <p class="mb-0"><a href="tel:{{ config('agency.phone_e164') }}" class="text-white text-decoration-none">{{ config('agency.phone') }}</a></p>
                         </div>
                     </div>
-                    <div class="col-md-4 text-center reveal" data-aos-delay="200">
+                    <div class="col-md-4 text-center reveal reveal-d2">
                         <div class="bg-black p-4 rounded-4 h-100">
                             <i class="bi bi-envelope fs-1 text-yellow mb-3"></i>
                             <h2 class="h4 text-white">Email</h2>
@@ -152,15 +178,39 @@
             </div>
         </div>
 
-        <!-- Carte Google Maps -->
+        <!-- Prise de rendez-vous (masquée si aucun lien n'est configuré) -->
+        @if(config('agency.booking_url'))
+            <div class="text-center mt-5 reveal">
+                <a href="{{ config('agency.booking_url') }}" target="_blank" rel="noopener" class="btn-impakt-yellow hover-target text-decoration-none">
+                    <i class="bi bi-calendar-check me-2" aria-hidden="true"></i> Prendre rendez-vous en ligne
+                </a>
+            </div>
+        @endif
+
+        <!-- Carte Google Maps : chargée seulement après un clic (aucune requête vers Google avant) -->
+        @php($mapsQuery = urlencode(config('services.google.maps_embed_query')))
         <div class="row justify-content-center mt-5">
             <div class="col-lg-10">
-                <div class="map-wrapper rounded-4 overflow-hidden shadow-lg reveal">
-                    <iframe
-                        title="Localisation {{ config('agency.name') }}"
-                        src="https://www.google.com/maps?q={{ urlencode(config('services.google.maps_embed_query')) }}&output=embed"
-                        width="100%" height="380" style="border:0;"
-                        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <div class="map-wrapper rounded-4 overflow-hidden shadow-lg reveal" id="mapWrapper"
+                     data-src="https://www.google.com/maps?q={{ $mapsQuery }}&output=embed"
+                     data-title="Localisation {{ config('agency.name') }}">
+                    <div class="map-placeholder">
+                        <i class="bi bi-geo-alt-fill text-yellow" aria-hidden="true"></i>
+                        <p class="text-white fw-bold mb-1">{{ config('agency.address.city') }}, {{ config('agency.address.region') }}</p>
+                        <p class="text-white-50 small mb-3 px-3">
+                            La carte est fournie par Google. En l'affichant, vous acceptez que Google reçoive
+                            des données de connexion et puisse déposer des cookies
+                            (<a href="{{ route('confidentialite') }}" class="text-yellow">en savoir plus</a>).
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <button type="button" class="btn btn-warning fw-bold" id="showMapBtn">
+                                <i class="bi bi-map me-1" aria-hidden="true"></i> Afficher la carte
+                            </button>
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query={{ $mapsQuery }}" target="_blank" rel="noopener" class="btn btn-outline-light">
+                                Ouvrir dans Google Maps <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
                 </div>
                 @if(config('services.google.business_url'))
                     <div class="text-center mt-3">
@@ -174,6 +224,31 @@
     </div>
 </section>
 @endsection
+
+@push('scripts')
+<script>
+// Carte Google : l'iframe n'est créée qu'après le clic sur « Afficher la carte »
+document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('showMapBtn');
+    var wrapper = document.getElementById('mapWrapper');
+    if (!btn || !wrapper) return;
+    btn.addEventListener('click', function () {
+        var iframe = document.createElement('iframe');
+        iframe.src = wrapper.dataset.src;
+        iframe.title = wrapper.dataset.title;
+        iframe.width = '100%';
+        iframe.height = '380';
+        iframe.style.border = '0';
+        iframe.loading = 'lazy';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allowFullscreen = true;
+        wrapper.innerHTML = '';
+        wrapper.appendChild(iframe);
+        iframe.focus();
+    });
+});
+</script>
+@endpush
 
 @push('styles')
 <style>
@@ -205,6 +280,8 @@
     box-shadow: 0 0 0 0.25rem rgba(255, 207, 28, 0.25);
 }
 .form-control-impakt::placeholder { color: #6c757d; }
+/* Options des listes déroulantes lisibles (fond clair du menu natif) */
+.form-control-impakt option { color: #0a0a0a; background: #fff; }
 .form-floating > .form-control-impakt ~ label { color: #6c757d; }
 .form-floating > .form-control-impakt:focus ~ label,
 .form-floating > .form-control-impakt:not(:placeholder-shown) ~ label { color: var(--c-yellow); }
@@ -230,7 +307,20 @@
     transform: translateY(-3px);
 }
 
-.map-wrapper { line-height: 0; }
+.map-wrapper { line-height: 0; background: #0a0a0a; }
+.map-placeholder {
+    line-height: 1.5;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1rem;
+    background: radial-gradient(circle at 70% 30%, rgba(255, 207, 28, .12), transparent 60%), #0a0a0a;
+}
+.map-placeholder > i { font-size: 3rem; margin-bottom: .5rem; }
+.map-placeholder p.small { max-width: 520px; }
 
 @media (max-width: 768px) {
     .display-2 { font-size: 3rem; }

@@ -24,8 +24,8 @@
         <h2 class="text-yellow h4 mt-4">2. Données collectées</h2>
         <p>Nous collectons uniquement les données que vous nous transmettez volontairement :</p>
         <ul>
-            <li><strong>Formulaire de contact :</strong> nom, email, téléphone (facultatif), entreprise (facultatif), type de projet et message.</li>
-            <li><strong>Newsletter :</strong> adresse email.</li>
+            <li><strong>Formulaire de contact :</strong> nom, email, téléphone (facultatif), entreprise (facultatif), type de projet, budget et délai envisagés (facultatifs) et message.</li>
+            <li><strong>Newsletter :</strong> adresse email, date d'inscription et date de confirmation. L'inscription n'est active qu'après un clic sur le lien de confirmation envoyé par e-mail (double confirmation).</li>
             <li><strong>Données techniques :</strong> adresse IP (à des fins de sécurité et de lutte contre le spam).</li>
         </ul>
 
@@ -65,10 +65,36 @@
         <h2 class="text-yellow h4 mt-4">7. Cookies</h2>
         <p>
             Ce site utilise uniquement des cookies techniques strictement nécessaires à son fonctionnement (gestion de session,
-            protection contre la fraude). Aucun cookie de mesure d'audience ou publicitaire n'est déposé sans votre consentement.
+            protection contre la fraude). Aucun cookie de mesure d'audience ou publicitaire n'est déposé.
         </p>
 
-        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ now()->format('d/m/Y') }}.</small></p>
+        <h2 class="text-yellow h4 mt-4">8. Services tiers</h2>
+        <ul>
+            <li>
+                <strong>Carte Google Maps (page Contact) :</strong> la carte n'est pas chargée automatiquement. Elle ne s'affiche
+                que si vous cliquez sur « Afficher la carte ». Google reçoit alors des données de connexion (dont votre adresse IP)
+                et peut déposer des cookies, selon sa propre
+                <a href="https://policies.google.com/privacy?hl=fr" target="_blank" rel="noopener" class="text-yellow">politique de confidentialité</a>.
+                Vous pouvez aussi ouvrir l'adresse directement dans Google Maps, dans un nouvel onglet.
+            </li>
+            <li>
+                <strong>WhatsApp :</strong> le bouton WhatsApp ouvre une conversation sur le service de WhatsApp (Meta) uniquement
+                si vous cliquez dessus. Aucune donnée n'est transmise à WhatsApp tant que vous ne l'utilisez pas.
+            </li>
+            @if(config('agency.analytics.plausible_domain'))
+                <li>
+                    <strong>Mesure d'audience :</strong> nous utilisons Plausible Analytics, un outil sans cookies qui produit des
+                    statistiques de fréquentation anonymes (pages vues, provenance). Aucune donnée ne permet de vous identifier.
+                </li>
+            @elseif(config('agency.analytics.matomo_url') && config('agency.analytics.matomo_site_id'))
+                <li>
+                    <strong>Mesure d'audience :</strong> nous utilisons Matomo, configuré sans cookies, pour produire des statistiques
+                    de fréquentation anonymes (pages vues, provenance).
+                </li>
+            @endif
+        </ul>
+
+        <p class="text-white-50 mt-5"><small>Dernière mise à jour : {{ \App\Support\Agency::legalUpdatedAt() }}.</small></p>
     </div>
 </section>
 @endsection

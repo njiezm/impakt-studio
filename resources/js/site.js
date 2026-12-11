@@ -1,9 +1,5 @@
 // Bootstrap (collapse, modal, dropdown, alert… via data-api)
 import 'bootstrap';
 
-// AOS (animations au scroll)
-import AOS from 'aos';
-
-document.addEventListener('DOMContentLoaded', () => {
-    AOS.init({ duration: 800, once: true });
-});
+// Les animations d'apparition au scroll sont gérées par la classe .reveal
+// (IntersectionObserver dans layouts/app.blade.php) : AOS n'est plus utilisé.

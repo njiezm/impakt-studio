@@ -55,7 +55,7 @@
                         <video id="showreel-video" class="w-100 d-block"
                                poster="{{ asset('images/video-poster.jpg') }}"
                                autoplay muted loop playsinline
-                               preload="auto"
+                               preload="metadata"
                                disablepictureinpicture
                                aria-label="Habillage animé IMPAKT STUDIO">
                             <source src="{{ asset('videos/video.mp4') }}" type="video/mp4">
@@ -64,23 +64,23 @@
                     </div>
 
                     <div class="row mt-5">
-                        <div class="col-md-4 text-center mb-4 mb-md-0 reveal" data-aos-delay="100">
+                        <div class="col-md-4 text-center mb-4 mb-md-0 reveal reveal-d1">
                             <div class="stat-item">
-                                <i class="bi bi-lightbulb text-yellow fs-1 mb-3"></i>
+                                <i class="bi bi-lightbulb text-yellow fs-1 mb-3" aria-hidden="true"></i>
                                 <h3 class="text-white">Créativité</h3>
                                 <p class="text-white-50">Des idées originales qui sortent du lot pour vous démarquer de la concurrence.</p>
                             </div>
                         </div>
-                        <div class="col-md-4 text-center mb-4 mb-md-0 reveal" data-aos-delay="200">
+                        <div class="col-md-4 text-center mb-4 mb-md-0 reveal reveal-d2">
                             <div class="stat-item">
-                                <i class="bi bi-gear text-yellow fs-1 mb-3"></i>
+                                <i class="bi bi-gear text-yellow fs-1 mb-3" aria-hidden="true"></i>
                                 <h3 class="text-white">Technologie</h3>
                                 <p class="text-white-50">Les dernières innovations techniques pour des expériences immersives et performantes.</p>
                             </div>
                         </div>
-                        <div class="col-md-4 text-center reveal" data-aos-delay="300">
+                        <div class="col-md-4 text-center reveal reveal-d3">
                             <div class="stat-item">
-                                <i class="bi bi-graph-up text-yellow fs-1 mb-3"></i>
+                                <i class="bi bi-graph-up text-yellow fs-1 mb-3" aria-hidden="true"></i>
                                 <h3 class="text-white">Résultats</h3>
                                 <p class="text-white-50">Une approche data-driven pour garantir le succès de vos projets digitaux.</p>
                             </div>
@@ -96,86 +96,158 @@
     <div class="position-absolute bottom-0 end-0 d-none d-lg-block" style="width: 250px; height: 250px; background: var(--c-yellow); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; animation: pulse 10s infinite alternate-reverse; margin-right: -125px; margin-bottom: -125px; filter: blur(40px); opacity: 0.3;"></div>
 </section>
 
-<!-- Stats Section Redesigned -->
-<section id="stats" class="stats-section py-5 position-relative overflow-hidden">
+<!-- Aperçu des prestations -->
+<section id="home-services" class="home-services py-5 position-relative overflow-hidden">
     <div class="container py-5">
         <div class="text-center mb-5">
-            <p class="font-hand text-yellow fs-2 mb-3 reveal">Nos réalisations</p>
-            <h2 class="display-4 text-white reveal">Des chiffres qui parlent</h2>
+            <p class="font-hand text-yellow fs-2 mb-3 reveal">Ce que nous faisons</p>
+            <h2 class="display-4 text-white reveal">Nos <span class="text-yellow">expertises</span></h2>
         </div>
 
         <div class="row g-4">
-            <div class="col-6 col-md-3">
-                <div class="stat-box text-center position-relative reveal">
-                    <div class="stat-icon-wrapper mb-3">
-                        <div class="stat-icon-bg">
-                            <i class="bi bi-briefcase-fill stat-icon"></i>
-                        </div>
-                    </div>
-                    <div class="stat-number-wrapper">
-                        <span class="stat-number" data-target="50">0</span>
-                        <span class="stat-plus">+</span>
-                    </div>
-                    <p class="stat-label">Projets livrés</p>
-                    <div class="stat-glow"></div>
+            @foreach($prestations as $slug => $prestation)
+                @php($isExternal = !empty($prestation['external_url']))
+                <div class="col-lg-4 col-md-6">
+                    <a href="{{ \App\Support\Agency::prestationUrl($slug, $prestation) }}"
+                       class="home-service-card reveal reveal-d{{ ($loop->index % 3) + 1 }} hover-target"
+                       @if($isExternal) target="_blank" rel="noopener" @endif>
+                        <span class="home-service-icon" aria-hidden="true"><i class="bi {{ $prestation['icon'] }}"></i></span>
+                        <h3 class="h4 text-white mb-2">{{ $prestation['title'] }}</h3>
+                        <p class="text-white-50 mb-3">{{ \Illuminate\Support\Str::limit($prestation['short'], 110) }}</p>
+                        <span class="home-service-more">
+                            @if($isExternal)
+                                Voir sur {{ $prestation['partner'] ?? 'le site partenaire' }} <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                            @else
+                                En savoir plus <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                            @endif
+                        </span>
+                    </a>
                 </div>
-            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 
-            <div class="col-6 col-md-3">
-                <div class="stat-box text-center position-relative reveal" data-aos-delay="100">
-                    <div class="stat-icon-wrapper mb-3">
-                        <div class="stat-icon-bg">
-                            <i class="bi bi-calendar-check-fill stat-icon"></i>
-                        </div>
-                    </div>
-                    <div class="stat-number-wrapper">
-                        <span class="stat-number" data-target="2">0</span>
-                        <span class="stat-plus">+</span>
-                    </div>
-                    <p class="stat-label">Ans d'expérience</p>
-                    <div class="stat-glow"></div>
-                </div>
+<!-- Réalisations mises en avant (cochées dans l'admin) ou, à défaut, les 3 plus récentes -->
+@if($featured->isNotEmpty())
+<section id="home-projects" class="py-5">
+    <div class="container py-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
+            <div>
+                <p class="font-hand text-yellow fs-2 mb-2 reveal">Quelques projets</p>
+                @if($featuredIsSelection)
+                    <h2 class="display-5 text-white mb-0 reveal">Réalisations <span class="text-yellow">à la une</span></h2>
+                @else
+                    <h2 class="display-5 text-white mb-0 reveal">Nos dernières <span class="text-yellow">réalisations</span></h2>
+                @endif
             </div>
+            <a href="{{ route('portfolio') }}" class="btn-impakt hover-target reveal">Toutes nos réalisations</a>
+        </div>
 
-            <div class="col-6 col-md-3">
-                <div class="stat-box text-center position-relative reveal" data-aos-delay="200">
-                    <div class="stat-icon-wrapper mb-3">
-                        <div class="stat-icon-bg">
-                            <i class="bi bi-emoji-smile-fill stat-icon"></i>
+        <div class="row g-4">
+            @foreach($featured as $project)
+                <div class="col-md-4">
+                    <a href="{{ route('portfolio.show', $project->slug) }}" class="featured-card d-block reveal reveal-d{{ $loop->iteration }}">
+                        <img src="{{ $project->image }}" alt="{{ $project->has_image ? $project->title : '' }}" loading="lazy">
+                        <div class="p-4">
+                            <span class="badge bg-warning text-dark text-uppercase mb-2">{{ $project->category_label }}</span>
+                            <h3 class="h5 text-white mb-1">{{ $project->title }}</h3>
+                            @if($project->excerpt)
+                                <p class="text-white-50 small mb-0">{{ $project->excerpt }}</p>
+                            @endif
                         </div>
-                    </div>
-                    <div class="stat-number-wrapper">
-                        <span class="stat-number" data-target="100">0</span>
-                        <span class="stat-percent">%</span>
-                    </div>
-                    <p class="stat-label">Clients satisfaits</p>
-                    <div class="stat-glow"></div>
+                    </a>
                 </div>
-            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
 
-            <div class="col-6 col-md-3">
-                <div class="stat-box text-center position-relative reveal" data-aos-delay="300">
-                    <div class="stat-icon-wrapper mb-3">
-                        <div class="stat-icon-bg">
-                            <i class="bi bi-clock-history stat-icon"></i>
+<!-- Chiffres clés (source unique : config/agency.php > stats) -->
+@if(!empty($stats))
+<section id="stats" class="stats-section py-5 position-relative overflow-hidden">
+    <div class="container py-5 position-relative" style="z-index: 1;">
+        <div class="text-center mb-5">
+            <p class="font-hand text-yellow fs-2 mb-3 reveal">En quelques chiffres</p>
+            <h2 class="display-4 text-white reveal">Des chiffres qui parlent</h2>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            @foreach($stats as $key => $stat)
+                <div class="col-6 col-md-3">
+                    <div class="stat-box text-center position-relative reveal {{ $loop->index ? 'reveal-d'.$loop->index : '' }}">
+                        <div class="stat-icon-wrapper mb-3">
+                            <div class="stat-icon-bg">
+                                <i class="bi {{ $stat['icon'] }} stat-icon" aria-hidden="true"></i>
+                            </div>
                         </div>
+                        <div class="stat-number-wrapper">
+                            <span class="stat-number" data-target="{{ $stat['value'] }}">{{ $stat['value'] }}</span>
+                            @if($stat['suffix'] !== '')
+                                <span class="stat-plus">{{ $stat['suffix'] }}</span>
+                            @endif
+                        </div>
+                        <p class="stat-label">{{ $stat['label'] }}</p>
+                        <div class="stat-glow"></div>
                     </div>
-                    <div class="stat-number-wrapper">
-                        <span class="stat-number" data-target="500">0</span>
-                        <span class="stat-plus">h</span>
-                    </div>
-                    <p class="stat-label">de création</p>
-                    <div class="stat-glow"></div>
                 </div>
-            </div>
+            @endforeach
         </div>
     </div>
 
     <!-- Background animated elements -->
-    <div class="position-absolute top-0 start-0 w-100 h-100">
+    <div class="position-absolute top-0 start-0 w-100 h-100" aria-hidden="true">
         <div class="stat-bg-shape stat-shape-1"></div>
         <div class="stat-bg-shape stat-shape-2"></div>
         <div class="stat-bg-shape stat-shape-3"></div>
+    </div>
+</section>
+@endif
+
+<!-- Bandeau logos clients (masqué s'il n'y en a aucun) -->
+@if($clients->isNotEmpty())
+<section id="home-clients" class="py-5">
+    <div class="container py-4">
+        <p class="font-hand text-yellow fs-2 text-center mb-4 reveal">Ils nous ont fait confiance</p>
+        <div class="home-clients reveal">
+            @foreach($clients as $client)
+                <div class="client-logo">
+                    @if($client->url)
+                        <a href="{{ $client->url }}" target="_blank" rel="noopener" aria-label="{{ $client->name }}">
+                            <img src="{{ $client->logo }}" alt="{{ $client->name }}" loading="lazy">
+                        </a>
+                    @else
+                        <img src="{{ $client->logo }}" alt="{{ $client->name }}" loading="lazy">
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+<!-- Témoignages (masqué s'il n'y en a aucun de publié) -->
+@include('partials.testimonials', ['testimonials' => $testimonials])
+
+<!-- Appel à l'action final -->
+<section id="home-cta" class="home-cta py-5 text-center">
+    <div class="container py-5">
+        <div class="reveal">
+            <p class="font-hand text-yellow fs-2 mb-2">Un projet en tête ?</p>
+            <h2 class="display-4 text-white mb-4">Créons ensemble votre <span class="text-yellow">impact</span></h2>
+            <p class="text-white-50 fs-5 mb-5 mx-auto" style="max-width: 640px;">
+                Racontez-nous votre projet : nous revenons vers vous avec un devis gratuit et détaillé.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
+                <a href="{{ route('contact') }}" class="btn-impakt hover-target">Demander un devis gratuit</a>
+                @if(config('agency.booking_url'))
+                    <a href="{{ config('agency.booking_url') }}" class="btn-impakt hover-target" target="_blank" rel="noopener">
+                        <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Prendre rendez-vous
+                    </a>
+                @endif
+            </div>
+        </div>
     </div>
 </section>
 @endsection
@@ -203,8 +275,9 @@
             }
         }
 
-        // Animation des compteurs - Version améliorée
-        const statNumbers = document.querySelectorAll('.stat-number');
+        // Animation des compteurs (désactivée si l'utilisateur réduit les animations)
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const statNumbers = reduceMotion ? [] : document.querySelectorAll('.stat-number');
         const animationDuration = 2000; // 2 secondes
         const frameRate = 60; // 60 fps
         const totalFrames = animationDuration / (1000 / frameRate);
@@ -424,11 +497,56 @@
     animation: float 25s infinite ease-in-out;
 }
 
-@keyframes float {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    33% { transform: translate(30px, -30px) rotate(120deg); }
-    66% { transform: translate(-20px, 20px) rotate(240deg); }
+/* Aperçu des prestations */
+.home-services { background: linear-gradient(180deg, #0a0a0a 0%, #111 100%); }
+.home-service-card {
+    display: block;
+    height: 100%;
+    padding: 2rem;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    text-decoration: none;
+    transition: transform .3s ease, border-color .3s ease, background .3s ease;
 }
+.home-service-card:hover, .home-service-card:focus-visible {
+    transform: translateY(-8px);
+    border-color: rgba(255, 207, 28, 0.35);
+    background: rgba(255, 207, 28, 0.05);
+}
+.home-service-icon {
+    width: 60px; height: 60px;
+    border-radius: 16px;
+    background: rgba(255, 207, 28, 0.1);
+    color: var(--c-yellow);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+}
+.home-service-more { color: var(--c-yellow); font-weight: 600; font-size: .9rem; }
+
+/* Réalisations à la une */
+.featured-card {
+    background: rgba(255,255,255,.02);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 18px;
+    overflow: hidden;
+    text-decoration: none;
+    height: 100%;
+    transition: transform .3s ease, border-color .3s ease;
+}
+.featured-card:hover, .featured-card:focus-visible { transform: translateY(-6px); border-color: var(--c-yellow); }
+.featured-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+
+/* Bandeau logos clients */
+.home-clients { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 50px; }
+.home-clients .client-logo { opacity: .6; transition: all .4s ease; }
+.home-clients .client-logo img { max-height: 60px; width: auto; filter: grayscale(100%); transition: all .4s ease; }
+.home-clients .client-logo:hover { opacity: 1; }
+.home-clients .client-logo:hover img { filter: grayscale(0%); }
+
+/* Appel à l'action final */
+.home-cta { background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%); border-top: 1px solid rgba(255,207,28,.15); }
 
 /* Responsive */
 @media (max-width: 768px) {

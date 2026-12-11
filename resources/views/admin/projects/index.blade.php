@@ -29,6 +29,9 @@
                         @else
                             <span class="badge bg-secondary">Brouillon</span>
                         @endif
+                        @if($project->featured)
+                            <span class="badge bg-warning text-dark" title="Mis en avant sur l'accueil"><i class="bi bi-star-fill"></i> Accueil</span>
+                        @endif
                     </td>
                     <td class="text-nowrap">
                         <a href="{{ route('admin.projects.edit', $project) }}" class="btn btn-sm btn-outline-warning">Éditer</a>

@@ -5,8 +5,10 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0">Abonnés newsletter</h1>
-    <a href="{{ route('admin.newsletter.export') }}" class="btn btn-warning fw-bold"><i class="bi bi-download me-1"></i> Exporter (CSV)</a>
+    <a href="{{ route('admin.newsletter.export') }}" class="btn btn-warning fw-bold"><i class="bi bi-download me-1"></i> Exporter les abonnés actifs (CSV)</a>
 </div>
+
+<p class="text-muted small">Double opt-in : une inscription n'est active qu'après le clic sur le lien de confirmation reçu par e-mail. L'export ne contient que les abonnés actifs (confirmés et non désinscrits).</p>
 
 <div class="card p-0">
     <div class="table-responsive">
@@ -20,6 +22,8 @@
                     <td>
                         @if($s->unsubscribed_at)
                             <span class="badge bg-danger">Désinscrit</span>
+                        @elseif(! $s->confirmed_at)
+                            <span class="badge bg-secondary" title="Le lien de confirmation n'a pas encore été cliqué">En attente de confirmation</span>
                         @else
                             <span class="badge bg-success">Abonné</span>
                         @endif

@@ -4,10 +4,11 @@
 @section('meta_description', "Rencontrez IMPAKT STUDIO, agence de communication digitale en Martinique. Notre vision, notre équipe et notre approche créative au service de votre marque.")
 
 @section('content')
+@php($years = $stats['years'] ?? null)
 <!-- Section Histoire et Mission -->
 <section class="about-hero pt-5 pb-5 position-relative overflow-hidden">
     <!-- Éléments décoratifs de fond -->
-    <div class="position-absolute top-0 start-0 w-100 h-100">
+    <div class="position-absolute top-0 start-0 w-100 h-100" aria-hidden="true">
         <div class="about-bg-shape shape-1"></div>
         <div class="about-bg-shape shape-2"></div>
     </div>
@@ -17,14 +18,14 @@
             <div class="col-lg-6">
                 <div class="about-content">
                     <p class="font-hand text-yellow fs-2 reveal">Notre histoire</p>
-                    <h2 class="display-3 text-white mb-4 reveal">L'<span class="text-yellow">Agence</span></h2>
+                    <h1 class="display-3 text-white mb-4 reveal">L'<span class="text-yellow">Agence</span></h1>
                     <div class="text-white-50 mb-4 reveal">
                         <p class="fs-5">
-                            Fondée le 25 décembre 2024, IMPAKT STUDIO est née d'une passion simple : créer des expériences 
+                            Fondée le 25 décembre 2024, IMPAKT STUDIO est née d'une passion simple : créer des expériences
                             digitales qui marquent les esprits et génèrent des résultats.
                         </p>
                         <p>
-                            Basée en Martinique, notre équipe créative combine expertise locale et vision globale 
+                            Basée en Martinique, notre équipe créative combine expertise locale et vision globale
                             pour aider les marques à se démarquer dans un monde numérique saturé.
                         </p>
                     </div>
@@ -37,13 +38,16 @@
             <div class="col-lg-6">
                 <div class="about-visual position-relative reveal">
                     <div class="about-image-composition">
-                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-main">
-                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-1">
-                        <img src="{{ asset('images/jien.webp') }}" alt="IMPAKT STUDIO" class="img-sub img-sub-2">
-                        <div class="experience-badge">
-                            <span class="number">1+</span>
-                            <span class="text">Ans d'expérience</span>
-                        </div>
+                        <img src="{{ asset('images/jien.webp') }}" alt="Jie'n Zamon, fondatrice et directrice créative d'IMPAKT STUDIO" class="img-main">
+                        {{-- Formes décoratives (auparavant : la même photo répétée deux fois) --}}
+                        <span class="img-sub img-sub-1" aria-hidden="true"></span>
+                        <span class="img-sub img-sub-2" aria-hidden="true"></span>
+                        @if($years)
+                            <div class="experience-badge">
+                                <span class="number">{{ $years['value'] }}{{ $years['suffix'] }}</span>
+                                <span class="text">{{ $years['label'] }}</span>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -62,37 +66,37 @@
         <div class="row g-4">
             <div class="col-lg-3 col-md-6">
                 <div class="value-card text-center reveal">
-                    <div class="value-icon">
+                    <div class="value-icon" aria-hidden="true">
                         <i class="bi bi-lightbulb"></i>
                     </div>
-                    <h4 class="text-white mt-3">Créativité</h4>
+                    <h3 class="h4 text-white mt-3">Créativité</h3>
                     <p class="text-white-50">Pousser les limites pour créer des designs uniques et mémorables.</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="value-card text-center reveal" data-aos-delay="100">
-                    <div class="value-icon">
+                <div class="value-card text-center reveal reveal-d1">
+                    <div class="value-icon" aria-hidden="true">
                         <i class="bi bi-award"></i>
                     </div>
-                    <h4 class="text-white mt-3">Excellence</h4>
+                    <h3 class="h4 text-white mt-3">Excellence</h3>
                     <p class="text-white-50">Un souci du détail dans chaque projet pour garantir une qualité irréprochable.</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="value-card text-center reveal" data-aos-delay="200">
-                    <div class="value-icon">
+                <div class="value-card text-center reveal reveal-d2">
+                    <div class="value-icon" aria-hidden="true">
                         <i class="bi bi-people"></i>
                     </div>
-                    <h4 class="text-white mt-3">Collaboration</h4>
+                    <h3 class="h4 text-white mt-3">Collaboration</h3>
                     <p class="text-white-50">Travailler main dans la main avec nos clients pour atteindre leurs objectifs.</p>
                 </div>
             </div>
             <div class="col-lg-3 col-md-6">
-                <div class="value-card text-center reveal" data-aos-delay="300">
-                    <div class="value-icon">
+                <div class="value-card text-center reveal reveal-d3">
+                    <div class="value-icon" aria-hidden="true">
                         <i class="bi bi-graph-up-arrow"></i>
                     </div>
-                    <h4 class="text-white mt-3">Impact</h4>
+                    <h3 class="h4 text-white mt-3">Impact</h3>
                     <p class="text-white-50">Créer des solutions qui génèrent des résultats mesurables et durables.</p>
                 </div>
             </div>
@@ -100,7 +104,7 @@
     </div>
 </section>
 
-<!-- Section Équipe -->
+<!-- Section Équipe (config/agency.php > team) -->
 <section class="team-section py-5 position-relative">
     <div class="container">
         <div class="text-center mb-5">
@@ -109,87 +113,73 @@
         </div>
 
         <div class="row g-4 justify-content-center">
-            <!-- Jie'n Zamon -->
-            <div class="col-lg-3 col-md-6">
-                <div class="team-member reveal">
-                    <div class="member-img-wrapper">
-                        <img src="{{ asset('images/jien.webp') }}" alt="Jie'n Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/jien/400/400.jpg'">
-                        <div class="member-overlay">
-                            <div class="member-social">
-                                <a href="https://impakt-studio.njiezm.fr/about" target="_blank" rel="noopener" aria-label="Site web"><i class="bi bi-globe2"></i></a>
-                                <a href="{{ config('agency.social.instagram') }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            @foreach($team as $member)
+                @php($hasPhoto = !empty($member['photo']) && is_file(public_path($member['photo'])))
+                <div class="col-lg-3 col-md-6">
+                    <div class="team-member reveal {{ $loop->index ? 'reveal-d'.$loop->index : '' }}">
+                        <div class="member-img-wrapper">
+                            @if($hasPhoto)
+                                <img src="{{ asset($member['photo']) }}" alt="{{ $member['name'] }}, {{ $member['role'] }}" class="member-img" loading="lazy">
+                            @else
+                                {{-- Pas encore de photo : initiales aux couleurs du site --}}
+                                <div class="member-img member-initials" aria-hidden="true">{{ \App\Support\Agency::initials($member['name']) }}</div>
+                            @endif
+                            <div class="member-overlay">
+                                <div class="member-social">
+                                    @forelse($member['links'] ?? [] as $link)
+                                        @php($isExternal = str_starts_with($link['url'], 'http'))
+                                        <a href="{{ $isExternal ? $link['url'] : url($link['url']) }}" @if($isExternal) target="_blank" rel="noopener" @endif aria-label="{{ $link['label'] }} — {{ $member['name'] }}"><i class="bi {{ $link['icon'] }}" aria-hidden="true"></i></a>
+                                    @empty
+                                        @if(!empty($member['icon']))
+                                            <span class="member-role-icon" aria-hidden="true"><i class="bi {{ $member['icon'] }}"></i></span>
+                                        @endif
+                                    @endforelse
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Jie'n Zamon</h5>
-                        <p class="text-yellow">Fondatrice &amp; Directrice Créative</p>
-                    </div>
-                </div>
-            </div>
-            <!-- N'jie Zamon -->
-            <div class="col-lg-3 col-md-6">
-                <div class="team-member reveal" data-aos-delay="100">
-                    <div class="member-img-wrapper">
-                        <img src="{{ asset('images/njie.png') }}" alt="N'jie Zamon" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/njie/400/400.jpg'">
-                        <div class="member-overlay">
-                            <div class="member-social">
-                                <a href="https://www.linkedin.com/in/n-jie-zamon/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-                                <a href="https://njiezm.fr" target="_blank" rel="noopener" aria-label="Site web"><i class="bi bi-globe2"></i></a>
-                                <a href="https://www.instagram.com/njiezm.fr/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                            </div>
+                        <div class="member-info text-center mt-3">
+                            <h3 class="h5 text-white">{{ $member['name'] }}</h3>
+                            <p class="text-yellow">{{ $member['role'] }}</p>
                         </div>
                     </div>
-                    <div class="member-info text-center mt-3">
-                        <h5 class="text-white">N'jie Zamon</h5>
-                        <p class="text-yellow">Web Designer</p>
-                    </div>
                 </div>
-            </div>
-            <!-- Steve -->
-            <div class="col-lg-3 col-md-6">
-                <div class="team-member reveal" data-aos-delay="200">
-                    <div class="member-img-wrapper">
-                        <img src="{{ asset('images/steve.png') }}" alt="Steve" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/steve/400/400.jpg'">
-                        <div class="member-overlay">
-                            <div class="member-social">
-                                <span class="member-role-icon"><i class="bi bi-camera"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Steve</h5>
-                        <p class="text-yellow">Photographe</p>
-                    </div>
-                </div>
-            </div>
-            <!-- Andy -->
-            <div class="col-lg-3 col-md-6">
-                <div class="team-member reveal" data-aos-delay="300">
-                    <div class="member-img-wrapper">
-                        <img src="{{ asset('images/andy.png') }}" alt="Andy" class="member-img" onerror="this.onerror=null;this.src='https://picsum.photos/seed/andy/400/400.jpg'">
-                        <div class="member-overlay">
-                            <div class="member-social">
-                                <span class="member-role-icon"><i class="bi bi-camera"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="member-info text-center mt-3">
-                        <h5 class="text-white">Andy</h5>
-                        <p class="text-yellow">Photographe</p>
-                    </div>
-                </div>
-            </div>
+            @endforeach
         </div>
 
+        <!-- Recrutement (config/agency.php > recruitment.offers) -->
         <div class="join-team reveal mt-5">
-            <div class="join-team-inner">
-                <div>
-                    <p class="font-hand text-yellow fs-3 mb-1">On recrute !</p>
-                    <h3 class="text-white mb-0">Vous avez le talent pour nous rejoindre ?</h3>
+            @if(empty($offers))
+                <div class="join-team-inner">
+                    <div>
+                        <p class="font-hand text-yellow fs-3 mb-1">Envie de nous rejoindre ?</p>
+                        <h2 class="h3 text-white mb-1">Pas d'offre ouverte en ce moment</h2>
+                        <p class="text-white-50 mb-0">Envoyez-nous une candidature spontanée : présentez-vous et montrez-nous votre travail.</p>
+                    </div>
+                    <a href="{{ route('contact', ['type' => 'other', 'sujet' => 'Candidature spontanée']) }}" class="btn-impakt hover-target">Candidature spontanée</a>
                 </div>
-                <a href="{{ route('contact') }}" class="btn-impakt hover-target">Voir les offres</a>
-            </div>
+            @else
+                <p class="font-hand text-yellow fs-3 mb-1">On recrute !</p>
+                <h2 class="h3 text-white mb-4">Nos offres en cours</h2>
+                <ul class="list-unstyled mb-0">
+                    @foreach($offers as $offer)
+                        <li class="join-offer">
+                            <div>
+                                <strong class="text-white">{{ $offer['title'] }}</strong>
+                                @if(!empty($offer['type']))<span class="badge bg-warning text-dark ms-2">{{ $offer['type'] }}</span>@endif
+                            </div>
+                            <a href="{{ !empty($offer['url']) ? $offer['url'] : route('contact', ['type' => 'other', 'sujet' => 'Candidature : '.$offer['title']]) }}"
+                               class="text-yellow text-decoration-none fw-semibold hover-target"
+                               @if(!empty($offer['url'])) target="_blank" rel="noopener" @endif>
+                                Postuler <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="text-white-50 small mt-3 mb-0">
+                    Aucune offre ne vous correspond ?
+                    <a href="{{ route('contact', ['type' => 'other', 'sujet' => 'Candidature spontanée']) }}" class="text-yellow">Envoyez une candidature spontanée</a>.
+                </p>
+            @endif
         </div>
     </div>
 </section>
@@ -205,31 +195,6 @@
     </div>
 </section>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Système de révélation au scroll avec Intersection Observer
-    const revealElements = document.querySelectorAll('.reveal');
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                // Optionnel : arrêter d'observer l'élément après qu'il ait été révélé
-                observer.unobserve(entry.target);
-            }
-        });
-    }, {
-        threshold: 0.1 // 10% de l'élément doit être visible pour déclencher
-    });
-
-    revealElements.forEach(el => {
-        observer.observe(el);
-    });
-});
-</script>
-@endpush
 
 @push('styles')
 <style>
@@ -287,20 +252,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .about-image-composition .img-sub {
     position: absolute;
+    display: block;
+    aspect-ratio: 1 / 1;
     border-radius: 15px;
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
     border: 4px solid var(--c-dark);
+    background: linear-gradient(135deg, var(--c-yellow), #ffb300);
+}
+.about-image-composition .img-sub-2 {
+    background: var(--c-dark-grey);
+    border-color: var(--c-yellow);
 }
 
+/* Formes décoratives */
 .img-sub-1 {
-    width: 40%;
+    width: 30%;
     top: -10%;
     left: 0;
     transform: rotate(-15deg);
 }
 
 .img-sub-2 {
-    width: 35%;
+    width: 25%;
     bottom: 0;
     right: 0;
     transform: rotate(10deg);
@@ -401,6 +374,28 @@ document.addEventListener('DOMContentLoaded', function() {
     transform: scale(1.1);
 }
 
+/* Initiales quand la photo n'est pas encore disponible */
+.member-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+    border: 1px solid rgba(255, 207, 28, 0.25);
+    border-radius: 20px;
+    color: var(--c-yellow);
+    font-family: var(--f-heading);
+    font-weight: 700;
+    font-size: clamp(3rem, 8vw, 5rem);
+}
+
+/* Overlay visible au focus clavier et sur écran tactile */
+.member-img-wrapper:focus-within .member-overlay { opacity: 1; }
+.member-img-wrapper:focus-within .member-social a { transform: translateY(0); }
+@media (hover: none) {
+    .member-overlay { opacity: 1; }
+    .member-social a, .member-role-icon { transform: none; }
+}
+
 .member-overlay {
     position: absolute;
     top: 0;
@@ -466,7 +461,11 @@ document.addEventListener('DOMContentLoaded', function() {
     gap: 1.5rem;
     flex-wrap: wrap;
 }
-.join-team-inner h3 { font-size: 1.5rem; }
+.join-team-inner h2, .join-team h2 { font-size: 1.5rem; }
+.join-offer {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: .9rem 0; border-bottom: 1px solid rgba(255,255,255,.08);
+}
 @media (max-width: 767.98px) {
     .join-team { text-align: center; padding: 1.8rem; }
     .join-team-inner { justify-content: center; }
@@ -496,32 +495,9 @@ document.addEventListener('DOMContentLoaded', function() {
     overflow: hidden;
 }
 
-.cta-section::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('https://www.transparenttextures.com/patterns/cubes.png');
-    opacity: 0.03;
-}
-
 .cta-wrapper {
     position: relative;
     z-index: 1;
-}
-
-/* Animation de révélation */
-.reveal {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.reveal.revealed {
-    opacity: 1;
-    transform: translateY(0);
 }
 
 /* Responsive */

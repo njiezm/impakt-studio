@@ -24,8 +24,8 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="logo">Logo *</label>
-                    <input type="file" name="logo" id="logo" class="form-control" accept="image/*" required>
-                    <small class="text-muted">PNG/JPG/WebP/SVG — 2 Mo max. Idéalement sur fond transparent.</small>
+                    <input type="file" name="logo" id="logo" class="form-control" accept="image/png,image/jpeg,image/webp" required>
+                    <small class="text-muted">PNG, JPG ou WebP — 2 Mo max. Idéalement sur fond transparent (PNG). Le SVG n'est pas accepté pour des raisons de sécurité.</small>
                 </div>
                 <button class="btn btn-warning fw-bold w-100">Ajouter</button>
             </form>
@@ -36,7 +36,7 @@
         <div class="card p-4">
             <h2 class="h6 mb-3">Clients affichés ({{ $clients->count() }})</h2>
             @if($clients->isEmpty())
-                <p class="text-muted mb-0">Aucun client. Les logos apparaîtront dans la page Réalisations.</p>
+                <p class="text-muted mb-0">Aucun client. Les logos apparaîtront sur l'accueil et dans la page Réalisations.</p>
             @else
                 <div class="row g-3">
                     @foreach($clients as $client)

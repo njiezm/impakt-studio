@@ -26,12 +26,12 @@ class ClientController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'url'  => ['nullable', 'url', 'max:255'],
-            'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            // SVG refusé : un SVG peut contenir du script (risque XSS). PNG/JPG/WebP uniquement.
+            'logo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ]);
 
-        $logoPath = $request->file('logo')->getClientOriginalExtension() === 'svg'
-            ? $request->file('logo')->store('clients', 'public')
-            : $this->images->storeWebp($request->file('logo'), 'clients', 400, 85);
+        // Ré-encodage systématique en WebP (supprime au passage tout contenu parasite)
+        $logoPath = $this->images->storeWebp($request->file('logo'), 'clients', 400, 85);
 
         Client::create([
             'name'       => $data['name'],

@@ -13,7 +13,7 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'contactsCount'   => Contact::count(),
             'unreadCount'     => Contact::unread()->count(),
-            'newsletterCount' => NewsletterSubscriber::whereNull('unsubscribed_at')->count(),
+            'newsletterCount' => NewsletterSubscriber::active()->count(),
             'latest'          => Contact::latest()->take(5)->get(),
         ]);
     }

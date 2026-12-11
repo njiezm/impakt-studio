@@ -3,9 +3,10 @@
 @section('title', 'Kit de communication — Charte graphique & supports | ' . config('agency.name'))
 @section('meta_description', 'Charte graphique IMPAKT STUDIO : couleurs, typographies, logo. Supports de communication téléchargeables en PNG (affiche, flyer, carte de visite, chevalet, kakémono) et séquences motion design exportables.')
 
+@section('robots', 'noindex, follow')
+
 @push('styles')
     @vite(['resources/css/kit.css'])
-    <meta name="robots" content="noindex, follow">
 @endpush
 
 @section('content')
